@@ -1,0 +1,1773 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roadmap 365</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      colors: { canvas: '#0d1117', card: '#161b22', raise: '#1c2230', line: '#30363d', ink: '#e6edf3', mute: '#8b949e', brand: '#2ea043', glow: '#39d353', info: '#58a6ff', warn: '#d29922', danger: '#f85149' },
+      fontFamily: { sans: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'], mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Consolas', 'monospace'] }
+    }
+  }
+};
+</script>
+<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<style>
+/* Layout concept: satu kolom fokus di ponsel, dua kolom di laptop. Kartu aktivitas dan tombol check-in selalu di baris pertama. */
+:root {
+  --canvas: #0d1117;
+  --card: #161b22;
+  --raise: #1c2230;
+  --line: #30363d;
+  --ink: #e6edf3;
+  --mute: #8b949e;
+  --brand: #2ea043;
+  --glow: #39d353;
+  --info: #58a6ff;
+  --warn: #d29922;
+  --danger: #f85149;
+  --l0: #161b22;
+  --l1: #0e4429;
+  --l2: #006d32;
+  --l3: #26a641;
+  --l4: #39d353;
+  --cell: 13px;
+  --font-ui: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color-scheme: dark;
+}
+[hidden] { display: none !important; }
+html { background: var(--canvas); }
+body {
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 15px;
+  line-height: 1.5;
+  min-height: 100%;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto;
+  height: env(safe-area-inset-top, 0px);
+  z-index: 30;
+  background: var(--canvas);
+}
+.wrap {
+  max-width: 1100px;
+  margin-inline: auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+main, footer { position: relative; z-index: 2; }
+.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.topbar {
+  position: sticky;
+  top: env(safe-area-inset-top, 0px);
+  z-index: 20;
+  background: rgba(13, 17, 23, 0.94);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line);
+}
+.card { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: 10px; transition: border-color .25s; }
+.card:hover { border-color: #3d444d; }
+.card::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .25s; background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 0px), rgba(57, 211, 83, .07), transparent 65%); }
+.card:hover::before { opacity: 1; }
+.eyebrow { display: inline-flex; align-items: center; gap: .5rem; font-size: .72rem; letter-spacing: .09em; text-transform: uppercase; font-weight: 600; color: var(--mute); }
+.eyebrow.live { color: var(--glow); }
+.dot { width: 8px; height: 8px; border-radius: 999px; background: var(--glow); box-shadow: 0 0 0 0 rgba(57, 211, 83, .6); animation: ping 1.8s infinite; }
+@keyframes ping { 70% { box-shadow: 0 0 0 8px rgba(57, 211, 83, 0); } 100% { box-shadow: 0 0 0 0 rgba(57, 211, 83, 0); } }
+.chip { display: inline-flex; align-items: center; gap: .4rem; padding: .25rem .65rem; border-radius: 999px; border: 1px solid var(--line); background: var(--card); font-size: .8rem; color: var(--ink); white-space: nowrap; }
+.tag { display: inline-flex; align-items: center; padding: .1rem .55rem; border-radius: 999px; border: 1px solid rgba(88, 166, 255, .35); color: var(--info); font-size: .72rem; font-weight: 500; }
+.tag.lvl { border-color: rgba(57, 211, 83, .4); color: var(--glow); }
+.badge { display: inline-flex; align-items: center; padding: .05rem .5rem; border-radius: 999px; font-size: .68rem; font-weight: 600; letter-spacing: .02em; }
+.badge.deep { background: rgba(46, 160, 67, .18); color: var(--glow); }
+.badge.commit { background: rgba(88, 166, 255, .16); color: var(--info); }
+.badge.now { background: var(--brand); color: #fff; }
+.ic { width: 16px; height: 16px; flex: none; }
+.btn { position: relative; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; gap: .5rem; padding: .5rem .85rem; border-radius: 6px; border: 1px solid var(--line); background: var(--raise); color: var(--ink); font-weight: 500; font-size: .875rem; line-height: 1.25; cursor: pointer; transition: background .15s, border-color .15s, transform .15s; }
+.btn:hover { background: #262d3a; border-color: #4a525c; }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn:not(:disabled):active { transform: scale(.98); }
+.btn-primary { background: #238636; border-color: rgba(240, 246, 252, .12); color: #fff; }
+.btn-primary:hover { background: var(--brand); border-color: rgba(240, 246, 252, .2); }
+.btn-big { width: 100%; padding: 1rem 1.25rem; font-size: 1.05rem; font-weight: 600; border-radius: 10px; }
+.btn-big.btn-primary:not(:disabled) { animation: glow 3s ease-in-out infinite; }
+.btn-big.btn-primary:not(:disabled):hover { transform: translateY(-1px); }
+.btn-big.btn-primary::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, .22) 50%, transparent 70%); transform: translateX(-100%); animation: sheen 3.6s ease-in-out infinite; }
+.btn-sm { padding: .35rem .65rem; font-size: .8rem; }
+.rip { position: absolute; border-radius: 50%; background: rgba(255, 255, 255, .28); transform: scale(0); animation: rip .6s ease-out forwards; pointer-events: none; }
+@keyframes rip { to { transform: scale(1); opacity: 0; } }
+.icon-btn { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 6px; border: 1px solid transparent; background: transparent; color: var(--mute); cursor: pointer; }
+.icon-btn:hover { background: var(--raise); color: var(--ink); }
+.btn:focus-visible, .icon-btn:focus-visible, .tab:focus-visible, .check:focus-visible, .mchip:focus-visible, .seg:focus-visible, summary:focus-visible, .field:focus-visible, .tinput:focus-visible {
+  outline: 2px solid var(--info);
+  outline-offset: 2px;
+}
+.tabs { position: relative; display: flex; gap: .25rem; overflow-x: auto; scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+.tab { display: inline-flex; align-items: center; gap: .5rem; padding: .7rem .9rem; color: var(--mute); border: 0; border-bottom: 2px solid transparent; background: transparent; font-weight: 500; font-size: .9rem; white-space: nowrap; cursor: pointer; transition: color .2s; }
+.tab:hover { color: var(--ink); }
+.tab[aria-selected="true"] { color: var(--ink); }
+#tab-ind { position: absolute; left: 0; bottom: 0; height: 2px; width: 0; border-radius: 2px; background: var(--glow); box-shadow: 0 0 10px rgba(57, 211, 83, .7); transition: transform .35s cubic-bezier(.3, .8, .3, 1), width .35s cubic-bezier(.3, .8, .3, 1); }
+.seg-group { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; max-width: 100%; }
+.seg { padding: .4rem .75rem; font-size: .8rem; font-weight: 500; background: transparent; color: var(--mute); border: 0; cursor: pointer; transition: background .2s, color .2s; }
+.seg + .seg { border-left: 1px solid var(--line); }
+.seg[aria-pressed="true"] { background: rgba(46, 160, 67, .18); color: var(--glow); }
+.bar { height: 8px; background: #21262d; border-radius: 999px; overflow: hidden; }
+.bar > i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--brand), var(--glow)); border-radius: inherit; transition: width .6s linear; }
+#fc-bar { position: relative; overflow: hidden; }
+#fc-bar::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .35), transparent); transform: translateX(-100%); animation: sheen 2.4s ease-in-out infinite; }
+.check { width: 22px; height: 22px; border-radius: 6px; border: 1.5px solid #565d66; background: transparent; display: grid; place-items: center; flex: none; cursor: pointer; color: transparent; padding: 0; transition: background .2s, border-color .2s; }
+.check svg { width: 14px; height: 14px; }
+.check[aria-checked="true"] { background: var(--brand); border-color: var(--brand); color: #fff; }
+.check.just { animation: checkpop .38s cubic-bezier(.3, 1.5, .5, 1); }
+.check.just svg path { stroke-dasharray: 20; stroke-dashoffset: 20; animation: draw .3s .08s ease forwards; }
+.srow { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: .75rem; padding: .75rem .85rem; border-radius: 8px; border: 1px solid transparent; transition: background .2s, border-color .2s, opacity .3s; }
+.srow + .srow { margin-top: .25rem; }
+.srow:not(.edit):hover { background: rgba(255, 255, 255, .03); }
+.srow.active { background: rgba(46, 160, 67, .1); border-color: rgba(46, 160, 67, .45); }
+.srow.active:hover { background: rgba(46, 160, 67, .14); }
+.srow.past:not(.done) { opacity: .6; }
+.srow.done .lbl { text-decoration: line-through; color: var(--mute); }
+.srow.edit { background: var(--raise); border-color: var(--line); }
+.restbox { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 8px; border: 1px dashed #4a525c; color: var(--mute); flex: none; }
+.field, .tinput { background: var(--canvas); border: 1px solid var(--line); color: var(--ink); border-radius: 6px; padding: .5rem .65rem; font-size: .9rem; width: 100%; color-scheme: dark; }
+.field::placeholder { color: #6e7681; }
+.tinput { width: auto; font-family: var(--font-mono); padding: .4rem .5rem; }
+label.lab { display: block; font-size: .78rem; font-weight: 500; color: var(--mute); margin-bottom: .3rem; }
+.sum { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: 1rem 1.25rem; font-weight: 600; }
+.sum::-webkit-details-marker { display: none; }
+.chev { transition: transform .2s; color: var(--mute); }
+details[open] > .sum .chev { transform: rotate(180deg); }
+details[open] > .sum { border-bottom: 1px solid var(--line); }
+details[open] > :not(summary) { animation: rise .35s cubic-bezier(.2, .7, .2, 1) both; }
+.mchips { display: flex; gap: .5rem; overflow-x: auto; padding-bottom: .5rem; scrollbar-width: thin; }
+.mchip { flex: none; display: grid; gap: .1rem; text-align: left; padding: .55rem .8rem; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; min-width: 112px; transition: transform .15s, border-color .2s, background .2s; }
+.mchip:hover { transform: translateY(-2px); border-color: #4a525c; }
+.mchip[aria-pressed="true"] { border-color: var(--glow); background: rgba(46, 160, 67, .12); }
+.mchip small { color: var(--mute); font-size: .72rem; }
+.sq { display: inline-block; width: 12px; height: 12px; border-radius: 3px; background: var(--l0); outline: 1px solid rgba(240, 246, 252, .1); outline-offset: -1px; }
+.sq.big { width: 40px; height: 40px; border-radius: 8px; }
+.sq.l1 { background: var(--l1); } .sq.l2 { background: var(--l2); } .sq.l3 { background: var(--l3); } .sq.l4 { background: var(--l4); }
+.sq.on { box-shadow: 0 0 0 2px var(--ink); }
+.sq.big.stamp { animation: stamp .6s cubic-bezier(.3, 1.4, .5, 1) both; }
+.cell { position: relative; width: var(--cell); height: var(--cell); border-radius: 3px; background: var(--l0); outline: 1px solid rgba(240, 246, 252, .07); outline-offset: -1px; --final: 1; transition: transform .12s; }
+.cell.l1 { background: var(--l1); } .cell.l2 { background: var(--l2); } .cell.l3 { background: var(--l3); } .cell.l4 { background: var(--l4); }
+.cell.future { opacity: .4; --final: .4; }
+.cell.haslog { outline: 1px solid #8b949e; }
+.cell.pad { background: transparent; outline: none; }
+.cell:not(.pad):hover { transform: scale(1.5); z-index: 2; }
+.cell.today { box-shadow: 0 0 0 2px var(--info); }
+.cell.today::after { content: ""; position: absolute; inset: -3px; border-radius: 5px; border: 2px solid var(--info); pointer-events: none; animation: todayPulse 2s ease-in-out infinite; }
+.cells { display: grid; grid-auto-flow: column; grid-template-rows: repeat(6, var(--cell)); gap: 3px; }
+.months { display: grid; column-gap: 3px; height: 16px; margin-bottom: 4px; font-size: .7rem; color: var(--mute); }
+.months span { white-space: nowrap; }
+.wk { display: grid; grid-template-rows: repeat(6, var(--cell)); gap: 3px; padding-top: 20px; font-size: .68rem; color: var(--mute); }
+.wk span { line-height: var(--cell); }
+.wave .cell:not(.pad) { animation: cellIn .45s cubic-bezier(.2, .7, .3, 1.2) both; animation-delay: calc(var(--c, 0) * 14ms); }
+#grid-scroll { overflow-x: auto; max-width: 100%; }
+.wstrip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .4rem; }
+.wd { display: grid; justify-items: center; align-content: center; gap: .2rem; min-height: 78px; padding: .45rem .2rem; border-radius: 8px; border: 1px solid var(--line); background: var(--canvas); transition: border-color .2s, background .2s; }
+.wd-l { font-size: .68rem; text-transform: uppercase; letter-spacing: .06em; color: var(--mute); }
+.wd-n { font-weight: 700; font-size: 1rem; }
+.wd.today { border-color: var(--glow); background: rgba(46, 160, 67, .12); }
+.wd.today .wd-l { color: var(--glow); }
+.wd.rest { color: var(--mute); background: repeating-linear-gradient(135deg, transparent 0 6px, rgba(255, 255, 255, .035) 6px 12px), var(--canvas); }
+.wd.out { opacity: .45; }
+.tl { overflow-x: auto; padding-bottom: .25rem; }
+.tl-in { min-width: 780px; }
+.tl-row { display: flex; gap: 3px; }
+.tl-item { flex: var(--w, 30) 1 0; min-width: 0; text-align: center; }
+.tl-pos { position: relative; padding-top: 24px; }
+.tl-seg { position: relative; height: 8px; background: #21262d; border-radius: 4px; overflow: hidden; }
+.tl-seg > i { position: absolute; inset: 0; background: linear-gradient(90deg, var(--brand), var(--glow)); transform-origin: left center; transform: scaleX(var(--f, 0)); }
+.tl-item.sel .tl-seg { outline: 1px solid var(--glow); outline-offset: 1px; }
+.tl-lab { display: block; margin-top: 7px; font-size: .64rem; color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tl-item.sel .tl-lab { color: var(--ink); }
+.tl-now { position: absolute; top: 0; left: 50%; transform: translateX(-50%); display: grid; justify-items: center; gap: 2px; font-size: .62rem; color: var(--info); font-weight: 600; white-space: nowrap; }
+.tl-now i { width: 0; height: 0; border-left: 5px solid transparent; border-right: 5px solid transparent; border-top: 7px solid var(--info); animation: bob 1.6s ease-in-out infinite; }
+.grow-in .tl-seg > i { animation: growbar 1s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(var(--n, 0) * 70ms); }
+.grow-in .tl-now { animation: nowIn .8s cubic-bezier(.2, .8, .3, 1.2) .9s both; }
+.quote { min-height: 1.5em; }
+.quote-in { animation: fade .9s ease both; }
+.ringp { stroke-dashoffset: var(--o); animation: ringIn .9s cubic-bezier(.2, .7, .2, 1) both; }
+.logo rect { animation: lv 4.8s ease-in-out infinite; }
+.logo rect:nth-child(2) { animation-delay: .6s; }
+.logo rect:nth-child(3) { animation-delay: 1.2s; }
+.logo rect:nth-child(4) { animation-delay: 1.8s; }
+#ambient { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+#ambient canvas { position: absolute; inset: 0; }
+#ambient i { position: absolute; width: 520px; height: 520px; border-radius: 50%; filter: blur(90px); }
+#ambient i:nth-of-type(1) { top: -160px; left: -120px; background: var(--glow); opacity: .1; animation: drift1 22s ease-in-out infinite alternate; }
+#ambient i:nth-of-type(2) { bottom: -200px; right: -140px; background: var(--info); opacity: .07; animation: drift2 26s ease-in-out infinite alternate; }
+#tip { position: fixed; z-index: 60; pointer-events: none; max-width: 280px; padding: .6rem .75rem; border-radius: 8px; background: #1f2630; border: 1px solid #4a525c; box-shadow: 0 8px 24px rgba(1, 4, 9, .6); font-size: .8rem; display: none; }
+#toasts { position: fixed; left: 0; right: 0; bottom: 0; z-index: 80; display: flex; flex-direction: column; align-items: center; gap: .5rem; padding: 0 max(16px, env(safe-area-inset-right, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); pointer-events: none; }
+.toast { pointer-events: auto; max-width: 440px; padding: .65rem .9rem; border-radius: 8px; background: #21262d; border: 1px solid #4a525c; box-shadow: 0 8px 24px rgba(1, 4, 9, .6); font-size: .875rem; display: flex; gap: .6rem; align-items: flex-start; animation: toastIn .32s cubic-bezier(.2, .9, .3, 1.2); transition: opacity .25s, transform .25s; }
+.toast.ok { border-color: rgba(46, 160, 67, .7); }
+.toast.warn { border-color: rgba(210, 153, 34, .7); }
+.toast.out { opacity: 0; transform: translateY(8px); }
+.modal { position: fixed; inset: 0; z-index: 70; background: rgba(1, 4, 9, .72); display: grid; place-items: center; padding: calc(16px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+.modal:not([hidden]) { animation: fade .2s ease; }
+.modal-card { width: 100%; max-width: 580px; max-height: 100%; overflow: auto; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 1.25rem; }
+.modal:not([hidden]) .modal-card { animation: rise .32s cubic-bezier(.2, .7, .2, 1); }
+.pop { animation: pop .5s ease; }
+.ring-track { stroke: #21262d; }
+.ring-bar { stroke: var(--glow); transition: stroke-dashoffset .3s linear; transform: rotate(-90deg); transform-origin: 60px 60px; }
+.flame.hot svg { animation: flick 2.6s ease-in-out infinite; transform-origin: 50% 85%; }
+.rise { animation: rise .55s cubic-bezier(.2, .7, .2, 1) both; }
+.stagger > * { animation: rise .6s cubic-bezier(.2, .7, .2, 1) both; }
+.stagger > *:nth-child(2) { animation-delay: .07s; }
+.stagger > *:nth-child(3) { animation-delay: .14s; }
+.stagger > *:nth-child(4) { animation-delay: .21s; }
+.stagger > *:nth-child(5) { animation-delay: .28s; }
+.stagger > *:nth-child(6) { animation-delay: .35s; }
+.stagger-in > * { animation: rise .5s cubic-bezier(.2, .7, .2, 1) both; }
+.stagger-in > *:nth-child(2) { animation-delay: .05s; }
+.stagger-in > *:nth-child(3) { animation-delay: .1s; }
+.stagger-in > *:nth-child(4) { animation-delay: .15s; }
+.stagger-in > *:nth-child(5) { animation-delay: .2s; }
+.stagger-in > *:nth-child(6) { animation-delay: .25s; }
+.stagger-in > *:nth-child(7) { animation-delay: .3s; }
+.grow-in .bar > i { transform-origin: left center; animation: growbar .9s cubic-bezier(.2, .7, .2, 1) .15s both; }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes growbar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes cellIn { from { opacity: 0; transform: scale(.2); } to { opacity: var(--final, 1); transform: scale(1); } }
+@keyframes checkpop { 0% { transform: scale(.7); } 55% { transform: scale(1.18); } 100% { transform: scale(1); } }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+@keyframes stamp { 0% { transform: scale(.2) rotate(-12deg); opacity: 0; } 60% { transform: scale(1.18) rotate(3deg); opacity: 1; } 100% { transform: scale(1) rotate(0); opacity: 1; } }
+@keyframes glow { 0%, 100% { box-shadow: 0 0 0 0 rgba(57, 211, 83, 0); } 50% { box-shadow: 0 0 24px 2px rgba(57, 211, 83, .3); } }
+@keyframes sheen { to { transform: translateX(100%); } }
+@keyframes flick { 0%, 100% { transform: scale(1) rotate(0deg); } 35% { transform: scale(1.14) rotate(-5deg); } 70% { transform: scale(.96) rotate(4deg); } }
+@keyframes todayPulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .3; transform: scale(1.25); } }
+@keyframes toastIn { from { opacity: 0; transform: translateY(14px) scale(.96); } to { opacity: 1; transform: none; } }
+@keyframes drift1 { to { transform: translate(220px, 160px); } }
+@keyframes drift2 { to { transform: translate(-240px, -140px); } }
+@keyframes pop { 0% { transform: scale(1); } 40% { transform: scale(1.025); } 100% { transform: scale(1); } }
+@keyframes ringIn { from { stroke-dashoffset: var(--c); } }
+@keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(3px); } }
+@keyframes nowIn { from { opacity: 0; transform: translate(-50%, -14px); } to { opacity: 1; transform: translate(-50%, 0); } }
+@keyframes lv { 0%, 100% { fill: #0e4429; } 30% { fill: #006d32; } 55% { fill: #26a641; } 75% { fill: #39d353; } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+</style>
+</head>
+
+<body>
+<div id="ambient" aria-hidden="true"><i></i><i></i><canvas id="twinkle"></canvas></div>
+
+<header class="topbar">
+  <div class="wrap">
+    <div class="flex items-center justify-between gap-3 py-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <svg class="logo flex-none" width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
+          <rect x="2" y="2" width="12" height="12" rx="3" fill="#0e4429"/><rect x="16" y="2" width="12" height="12" rx="3" fill="#0e4429"/>
+          <rect x="2" y="16" width="12" height="12" rx="3" fill="#0e4429"/><rect x="16" y="16" width="12" height="12" rx="3" fill="#0e4429"/>
+        </svg>
+        <div class="min-w-0">
+          <div class="font-semibold leading-tight truncate">Roadmap 365</div>
+          <div class="text-xs text-mute truncate max-sm:hidden">25 Nov 2026 – 24 Nov 2027 · Data Science &amp; AI Engineer</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 flex-none">
+        <span id="hdr-timer" class="chip mono" hidden></span>
+        <span id="hdr-streak-chip" class="chip flame max-sm:hidden" title="Current streak"><i data-lucide="flame" class="ic" style="color:#f0883e"></i><b id="hdr-streak" class="mono">0</b></span>
+        <span id="hdr-date" class="chip max-md:hidden"></span>
+        <span class="chip mono"><span id="hdr-clock">--:--:--</span><span class="text-mute">WIB</span></span>
+      </div>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="Tampilan aplikasi">
+      <button class="tab" role="tab" id="tab-fokus" data-act="tab" data-t="fokus" aria-selected="true" aria-controls="view-fokus"><i data-lucide="crosshair" class="ic"></i>Fokus Hari Ini</button>
+      <button class="tab" role="tab" id="tab-roadmap" data-act="tab" data-t="roadmap" aria-selected="false" aria-controls="view-roadmap"><i data-lucide="map" class="ic"></i>Roadmap 12 Bulan</button>
+      <button class="tab" role="tab" id="tab-statistik" data-act="tab" data-t="statistik" aria-selected="false" aria-controls="view-statistik"><i data-lucide="activity" class="ic"></i>Statistik &amp; Log</button>
+      <span id="tab-ind" aria-hidden="true"></span>
+    </nav>
+  </div>
+</header>
+
+<main id="view-fokus" class="wrap py-6" role="tabpanel" aria-labelledby="tab-fokus">
+  <div id="fokus-grid" class="grid gap-5 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start">
+    <section class="card p-5 sm:p-6 lg:col-start-1 lg:row-start-1 min-w-0" aria-label="Aktivitas saat ini">
+      <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-sm text-mute">
+        <span id="fc-date"></span>
+        <span id="fc-day" class="mono"></span>
+      </div>
+      <div id="week-strip" class="wstrip mt-4" role="list" aria-label="Minggu ini"></div>
+      <div id="focus-body" class="mt-5"></div>
+      <div id="week-body"></div>
+      <p id="quote" class="quote mt-5 pt-4 border-t border-line text-sm text-mute"></p>
+    </section>
+
+    <section id="checkin-card" class="card p-5 lg:col-start-2 lg:row-start-1" aria-label="Check-in kotak hijau"></section>
+
+    <section class="card p-4 sm:p-5 lg:col-start-1 lg:row-start-2 lg:row-span-2 min-w-0" aria-label="Jadwal hari ini">
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h2 class="font-semibold text-lg leading-tight">Jadwal Hari Ini</h2>
+          <p class="text-sm text-mute"><span id="sch-count"></span> · <span id="preset-desc"></span></p>
+        </div>
+        <button id="btn-reset-preset" class="btn btn-sm" data-act="reset-preset" hidden><i data-lucide="rotate-ccw" class="ic"></i>Reset jam preset</button>
+      </div>
+      <div id="preset-wrap" class="mt-4 overflow-x-auto">
+        <div class="seg-group" role="group" aria-label="Preset jadwal">
+          <button class="seg preset-btn" data-act="preset" data-p="1" aria-pressed="false">Kuliah Normal</button>
+          <button class="seg preset-btn" data-act="preset" data-p="2" aria-pressed="false">Pulang Malam</button>
+          <button class="seg preset-btn" data-act="preset" data-p="4" aria-pressed="false">Jumat</button>
+          <button class="seg preset-btn" data-act="preset" data-p="3" aria-pressed="false">Sabtu</button>
+        </div>
+      </div>
+      <ul id="schedule" class="mt-4" aria-label="Daftar blok jadwal"></ul>
+    </section>
+
+    <details id="gen-panel" class="card lg:col-start-2 lg:row-start-2 min-w-0">
+      <summary class="sum"><span class="inline-flex items-center gap-2"><i data-lucide="git-commit-horizontal" class="ic"></i>Catat &amp; Commit Hari Ini</span><i data-lucide="chevron-down" class="ic chev"></i></summary>
+      <div class="p-4 sm:p-5 space-y-4">
+        <div>
+          <label class="lab" for="gen-project">Fase belajar aktif</label>
+          <select id="gen-project" class="field"></select>
+        </div>
+        <div class="grid grid-cols-[110px_minmax(0,1fr)] gap-3">
+          <div>
+            <label class="lab" for="gen-type">Tipe</label>
+            <select id="gen-type" class="field">
+              <option>feat</option><option>fix</option><option>docs</option><option>refactor</option><option>test</option><option>chore</option>
+            </select>
+          </div>
+          <div class="min-w-0">
+            <label class="lab" for="gen-text">Apa yang baru saja kamu kerjakan atau pelajari hari ini?</label>
+            <input id="gen-text" class="field" type="text" maxlength="160" placeholder="mis. implement fungsi hitung rata-rata" autocomplete="off">
+          </div>
+        </div>
+        <div class="mono text-[13px] rounded-md border border-line bg-canvas px-3 py-2 break-words min-h-[2.4rem]" id="gen-preview" aria-live="polite"></div>
+        <div class="flex flex-wrap gap-2">
+          <button class="btn" data-act="copy-commit"><i data-lucide="copy" class="ic"></i>Copy Git Commit</button>
+          <button class="btn" data-act="copy-linkedin"><i data-lucide="send" class="ic"></i>Copy Draft LinkedIn</button>
+          <button class="btn btn-primary" data-act="save-log"><i data-lucide="save" class="ic"></i>Simpan ke Daily Log</button>
+        </div>
+      </div>
+    </details>
+
+    <details id="tools-panel" class="card lg:col-start-2 lg:row-start-3 min-w-0">
+      <summary class="sum"><span class="inline-flex items-center gap-2"><i data-lucide="timer" class="ic"></i>Focus Timer &amp; Alarm</span><i data-lucide="chevron-down" class="ic chev"></i></summary>
+      <div class="p-4 sm:p-5 space-y-6">
+        <div class="flex items-center gap-5">
+          <svg width="120" height="120" viewBox="0 0 120 120" class="flex-none" role="img" aria-label="Sisa waktu timer">
+            <circle class="ring-track" cx="60" cy="60" r="52" fill="none" stroke-width="8"/>
+            <circle id="tm-ring" class="ring-bar" cx="60" cy="60" r="52" fill="none" stroke-width="8" stroke-linecap="round" stroke-dasharray="326.73" stroke-dashoffset="0"/>
+            <text id="tm-time" x="60" y="68" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="24" font-weight="700" fill="#e6edf3">45:00</text>
+          </svg>
+          <div class="min-w-0 space-y-3">
+            <div class="seg-group" role="group" aria-label="Durasi timer">
+              <button class="seg" data-act="mode" data-m="45" aria-pressed="true">45 menit</button>
+              <button class="seg" data-act="mode" data-m="25" aria-pressed="false">25 menit</button>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button id="tm-start" class="btn btn-primary btn-sm" data-act="tm-start"><i data-lucide="play" class="ic"></i>Start</button>
+              <button id="tm-pause" class="btn btn-sm" data-act="tm-pause" hidden><i data-lucide="pause" class="ic"></i>Pause</button>
+              <button class="btn btn-sm" data-act="tm-reset"><i data-lucide="rotate-ccw" class="ic"></i>Reset</button>
+            </div>
+          </div>
+        </div>
+        <div class="border-t border-line pt-5 space-y-3">
+          <div class="flex flex-wrap gap-2">
+            <button id="alarm-btn" class="btn" data-act="alarm" aria-pressed="false"><i data-lucide="bell" class="ic"></i><span id="alarm-label">Aktifkan Alarm Jadwal</span></button>
+            <button class="btn" data-act="alarm-test"><i data-lucide="volume-2" class="ic"></i>Tes bunyi</button>
+          </div>
+          <p class="text-[13px] text-mute">Alarm berbunyi tepat saat blok Deep Coding dan Git Commit dimulai. Halaman ini harus tetap terbuka.</p>
+          <p id="alarm-status" class="text-[13px] text-mute"></p>
+        </div>
+      </div>
+    </details>
+  </div>
+</main>
+
+<main id="view-roadmap" class="wrap py-6" role="tabpanel" aria-labelledby="tab-roadmap" hidden>
+  <div id="roadmap-body"></div>
+</main>
+
+<main id="view-statistik" class="wrap py-6" role="tabpanel" aria-labelledby="tab-statistik" hidden>
+  <div id="stats-body"></div>
+</main>
+
+<footer class="border-t border-line mt-4">
+  <div class="wrap py-6 flex flex-wrap items-center justify-between gap-3">
+    <p class="text-[13px] text-mute">Semua data tersimpan otomatis di browser ini (localStorage). Buat backup sebelum membersihkan data browser.</p>
+    <div class="flex flex-wrap gap-2">
+      <button class="btn btn-sm" data-act="export"><i data-lucide="download" class="ic"></i>Export Backup (.json)</button>
+      <button class="btn btn-sm" data-act="import"><i data-lucide="upload" class="ic"></i>Import Backup</button>
+    </div>
+  </div>
+</footer>
+
+<div id="tip" role="tooltip"></div>
+<div id="toasts" role="status" aria-live="polite"></div>
+<div id="modal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="modal-card">
+    <div class="flex items-start justify-between gap-3">
+      <h3 id="modal-title" class="font-semibold text-lg"></h3>
+      <button class="icon-btn" data-act="modal-close" aria-label="Tutup"><i data-lucide="x" class="ic"></i></button>
+    </div>
+    <p id="modal-desc" class="text-sm text-mute mt-1"></p>
+    <div id="modal-extra" class="mt-3"></div>
+    <textarea id="modal-text" class="field mono mt-3" rows="9" spellcheck="false" style="font-size:12px"></textarea>
+    <div id="modal-actions" class="mt-4 flex flex-wrap gap-2 justify-end"></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  const TZ = 'Asia/Jakarta';
+  const START_KEY = '2026-11-25';
+  const TOTAL_DAYS = 365;
+  const STORE_KEY = 'roadmap365.v1';
+  const DAY_MS = 86400000;
+  const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+  const DAYS_SHORT = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+  const CHECK_SVG = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg>';
+
+  const PRESETS = {
+    1: {
+      name: 'Hari Kuliah Normal', desc: 'Deep coding 20:00–21:15',
+      blocks: [
+        { id: 'a1', start: '05:30', end: '07:00', label: 'Pagi & Persiapan', kind: 'prep' },
+        { id: 'a2', start: '08:00', end: '16:00', label: 'Kuliah & Tugas Kampus', kind: 'campus' },
+        { id: 'a3', start: '17:00', end: '19:30', label: 'Istirahat & Komuter', kind: 'rest' },
+        { id: 'a4', start: '20:00', end: '21:15', label: 'Deep Coding Proyek Utama', kind: 'deep' },
+        { id: 'a5', start: '21:15', end: '21:30', label: 'Git Commit & Push', kind: 'commit' },
+        { id: 'a6', start: '21:30', end: '22:30', label: 'Wind Down', kind: 'wind' }
+      ]
+    },
+    2: {
+      name: 'Pulang Malam / Padat', desc: 'Deep coding 21:00–22:00',
+      blocks: [
+        { id: 'b1', start: '05:30', end: '07:00', label: 'Pagi & Persiapan', kind: 'prep' },
+        { id: 'b2', start: '08:00', end: '16:00', label: 'Kuliah & Tugas Kampus', kind: 'campus' },
+        { id: 'b3', start: '17:00', end: '20:45', label: 'Pulang, Makan & Istirahat', kind: 'rest' },
+        { id: 'b4', start: '21:00', end: '22:00', label: 'Deep Coding Proyek Utama', kind: 'deep' },
+        { id: 'b5', start: '22:00', end: '22:15', label: 'Git Commit & Push', kind: 'commit' },
+        { id: 'b6', start: '22:15', end: '23:00', label: 'Wind Down', kind: 'wind' }
+      ]
+    },
+    3: {
+      name: 'Sabtu / Jaga Kios', desc: 'Mini-project 19:30–21:30',
+      blocks: [
+        { id: 's1', start: '09:00', end: '17:40', label: 'Jaga Kios', kind: 'kiosk' },
+        { id: 's2', start: '17:40', end: '19:30', label: 'Istirahat & Makan Malam', kind: 'rest' },
+        { id: 's3', start: '19:30', end: '21:30', label: 'Mini-Project Akhir Pekan', kind: 'deep' },
+        { id: 's4', start: '21:30', end: '22:00', label: 'Polish README & Draft LinkedIn', kind: 'commit' }
+      ]
+    },
+    4: {
+      name: 'Jumat / Kios & Shalat Jumat', desc: 'Deep coding 13:30–15:30',
+      blocks: [
+        { id: 'f1', start: '09:00', end: '11:20', label: 'Bantu Ibu di Kios (Pesanan Jumat Berkah)', kind: 'kiosk' },
+        { id: 'f2', start: '11:40', end: '12:15', label: 'Shalat Jumat', kind: 'prayer' },
+        { id: 'f3', start: '12:15', end: '13:30', label: 'Makan Siang & Istirahat', kind: 'rest' },
+        { id: 'f4', start: '13:30', end: '15:30', label: 'Deep Coding Proyek Utama', kind: 'deep' },
+        { id: 'f5', start: '15:30', end: '15:45', label: 'Git Commit & Push', kind: 'commit' }
+      ]
+    }
+  };
+
+  const KINDS = {
+    prep: { icon: 'sunrise' }, campus: { icon: 'graduation-cap' }, rest: { icon: 'coffee' },
+    deep: { icon: 'code', badge: 'Deep Work' }, commit: { icon: 'git-commit-horizontal', badge: 'Commit' },
+    wind: { icon: 'moon' }, kiosk: { icon: 'store' }, prayer: { icon: 'landmark' }
+  };
+
+  const ROADMAP = [
+    { id: 'nd26', label: 'Nov–Des 2026', short: 'Nov–Des 26', from: '2026-11-25', to: '2026-12-31', lvl: 'Dasar', scope: 'python-basics',
+      title: 'Python dari Nol & Alat Developer', project: 'Personal Finance CLI',
+      stack: ['Python', 'Git & GitHub', 'Terminal', 'OOP', 'pytest'],
+      desc: 'Mulai dari sintaks paling dasar sampai bisa menulis program Python yang rapi, diuji, dan tersimpan di GitHub.',
+      ms: ['Minggu 1: Sintaks Python, variabel, tipe data, operator, input/output, kondisi if, perulangan for dan while',
+        'Minggu 2: Fungsi, modul, struktur data (list, tuple, dict, set), comprehension, string, file I/O (JSON, CSV)',
+        'Minggu 3: Error handling, OOP dasar (class, inheritance), virtual environment, pip, struktur proyek',
+        'Minggu 4: Terminal dan Git (commit, branch, push ke GitHub), menulis README, mulai pytest',
+        'Minggu 5: Proyek akhir CLI Python lengkap dengan test dan dokumentasi, rilis v1.0'],
+      minis: ['Automated File Organizer', 'Web Scraper Harga Produk (requests + BeautifulSoup)'],
+      li: 'Postingan LinkedIn: 5 minggu belajar Python dari nol, apa yang berhasil dan apa yang tidak',
+      res: 'CS50P (Harvard), dokumentasi resmi python.org, Automate the Boring Stuff with Python' },
+    { id: 'jan27', label: 'Januari 2027', short: 'Jan 27', from: '2027-01-01', to: '2027-01-31', lvl: 'Dasar', scope: 'excel-sql',
+      title: 'Excel & SQL untuk Analisis Data', project: 'Sales & Inventory Database + Dashboard Excel',
+      stack: ['Excel', 'Power Query', 'SQL', 'MySQL'],
+      desc: 'Kuasai dua alat analisis paling dipakai di dunia kerja: Excel sampai dashboard dan SQL sampai window function.',
+      ms: ['Minggu 1: Excel inti, rumus (IF, XLOOKUP, SUMIFS), format data, Pivot Table dan grafik',
+        'Minggu 2: Excel lanjut, Power Query, data cleaning, validasi data, dashboard interaktif dengan slicer',
+        'Minggu 3: SQL dasar sampai menengah, SELECT, WHERE, JOIN, GROUP BY, subquery, CTE',
+        'Minggu 4: SQL lanjut, window function, indeks, stored procedure, desain ERD, proyek database penjualan dan stok'],
+      minis: ['Dashboard Excel Penjualan (Pivot + Slicer)', 'SQL Challenge: 30 Soal Bertingkat'],
+      li: 'Postingan LinkedIn: kenapa analis data tetap perlu Excel dan SQL',
+      res: 'Microsoft Learn (Excel), SQLBolt, Mode SQL Tutorial' },
+    { id: 'feb27', label: 'Februari 2027', short: 'Feb 27', from: '2027-02-01', to: '2027-02-28', lvl: 'Dasar', scope: 'pandas-eda',
+      title: 'Analisis Data dengan Python', project: 'EDA Menyeluruh Dataset Nyata (Kaggle)',
+      stack: ['NumPy', 'Pandas', 'Polars', 'Matplotlib', 'Seaborn', 'Plotly'],
+      desc: 'Dari array NumPy sampai laporan EDA lengkap: membersihkan, mengolah, dan memvisualisasikan data nyata.',
+      ms: ['Minggu 1: NumPy, array, broadcasting, operasi vektor, pengantar Pandas Series dan DataFrame',
+        'Minggu 2: Pandas, filtering, groupby, merge, pivot, missing value, tipe data dan tanggal',
+        'Minggu 3: Visualisasi dengan Matplotlib, Seaborn, Plotly, memilih grafik yang tepat',
+        'Minggu 4: Proyek EDA end-to-end, pengantar Polars, publikasi notebook di GitHub dan Kaggle'],
+      minis: ['Data Cleaning Pipeline', 'Visualisasi Interaktif dengan Plotly'],
+      li: 'Postingan LinkedIn: 3 temuan menarik dari EDA dataset pertamaku',
+      res: 'Kaggle Learn (Pandas, Data Visualization), dokumentasi pandas' },
+    { id: 'mar27', label: 'Maret 2027', short: 'Mar 27', from: '2027-03-01', to: '2027-03-31', lvl: 'Menengah', scope: 'stats-r',
+      title: 'Matematika, Statistik & R', project: 'Statistical Hypothesis & A/B Testing Engine',
+      stack: ['Aljabar Linear', 'Probabilitas', 'Statistik Inferensial', 'R', 'tidyverse', 'ggplot2'],
+      desc: 'Fondasi matematika dan statistik yang dibutuhkan machine learning, plus R untuk analisis dan visualisasi.',
+      ms: ['Minggu 1: Probabilitas dan distribusi, teorema Bayes, distribusi normal dan binomial, ekspektasi, varians',
+        'Minggu 2: Statistik inferensial, confidence interval, uji hipotesis (t-test, chi-square), p-value, regresi linear',
+        'Minggu 3: Aljabar linear dan kalkulus untuk ML, vektor, matriks, turunan, gradien',
+        'Minggu 4: R dengan tidyverse (dplyr, tidyr), ggplot2, R Markdown, selesaikan proyek A/B testing'],
+      minis: ['Multi-panel Viz dengan ggplot2', 'Analisis Tren Komoditas dengan R'],
+      li: 'Postingan LinkedIn: kenapa p-value saja tidak cukup untuk mengambil keputusan',
+      res: 'Khan Academy Statistics, StatQuest, R for Data Science (r4ds.hadley.nz), 3Blue1Brown (Essence of Linear Algebra)' },
+    { id: 'apr27', label: 'April 2027', short: 'Apr 27', from: '2027-04-01', to: '2027-04-30', lvl: 'Menengah', scope: 'ml-classic',
+      title: 'Machine Learning Klasik', project: 'Customer Churn & Retention Predictor',
+      stack: ['Scikit-Learn', 'XGBoost', 'LightGBM', 'Feature Engineering', 'Cross-Validation'],
+      desc: 'Seluruh siklus model supervised dan unsupervised, dari baseline sampai pipeline yang siap dipakai.',
+      ms: ['Minggu 1: Konsep ML, train/test split, regresi dan klasifikasi, metrik (RMSE, F1, ROC-AUC), overfitting',
+        'Minggu 2: Decision tree, Random Forest, Gradient Boosting (XGBoost, LightGBM)',
+        'Minggu 3: Unsupervised (K-Means, DBSCAN, PCA), feature engineering, data tidak seimbang',
+        'Minggu 4: Scikit-Learn Pipeline, cross-validation, hyperparameter tuning, interpretasi dengan SHAP, proyek churn'],
+      minis: ['Credit Scoring', 'Perbandingan Model Klasifikasi'],
+      li: 'Postingan LinkedIn: dari baseline sederhana ke model churn yang bisa dijelaskan',
+      res: 'Machine Learning Specialization (Andrew Ng), dokumentasi scikit-learn, Kaggle Learn' },
+    { id: 'may27', label: 'Mei 2027', short: 'Mei 27', from: '2027-05-01', to: '2027-05-31', lvl: 'Menengah', scope: 'forecasting',
+      title: 'Time Series & Forecasting', project: 'Demand & Revenue Forecasting System',
+      stack: ['ARIMA', 'Prophet', 'LightGBM', 'Backtesting'],
+      desc: 'Meramal permintaan dan pendapatan dari data berurutan waktu, lengkap dengan evaluasi yang adil.',
+      ms: ['Minggu 1: Dasar time series, tren, musiman, stasioneritas, baseline naif',
+        'Minggu 2: Model statistik, ETS, ARIMA/SARIMA, Prophet',
+        'Minggu 3: ML untuk forecasting, fitur lag dan kalender, LightGBM, time-series cross-validation',
+        'Minggu 4: Backtesting, perbandingan model, dan proyek forecasting lengkap'],
+      minis: ['Volatility Tracker', 'Anomaly Detection pada Deret Waktu'],
+      li: 'Postingan LinkedIn: membandingkan ARIMA, Prophet, dan LightGBM pada data yang sama',
+      res: 'Forecasting: Principles and Practice (otexts.com/fpp3)' },
+    { id: 'jun27', label: 'Juni 2027', short: 'Jun 27', from: '2027-06-01', to: '2027-06-30', lvl: 'Lanjut', scope: 'deep-learning',
+      title: 'Deep Learning dengan PyTorch', project: 'Image Classifier dengan Transfer Learning',
+      stack: ['PyTorch', 'Neural Network', 'CNN', 'RNN/LSTM', 'Transfer Learning'],
+      desc: 'Memahami jaringan saraf dari dalam, lalu melatih model sendiri untuk gambar dan data berurutan.',
+      ms: ['Minggu 1: Neural network dari nol dengan NumPy, forward pass, backpropagation, gradient descent',
+        'Minggu 2: PyTorch, tensor, autograd, training loop, optimizer, regularisasi (dropout, batch norm)',
+        'Minggu 3: CNN untuk gambar dan RNN/LSTM untuk data berurutan',
+        'Minggu 4: Transfer learning, augmentasi data, pelacakan eksperimen, proyek image classifier'],
+      minis: ['MNIST Classifier dari Nol', 'Fine-tune Model Pretrained di Dataset Sendiri'],
+      li: 'Postingan LinkedIn: apa yang kupelajari dari menulis backpropagation sendiri',
+      res: 'fast.ai Practical Deep Learning, tutorial resmi PyTorch, 3Blue1Brown (Neural Networks)' },
+    { id: 'jul27', label: 'Juli 2027', short: 'Jul 27', from: '2027-07-01', to: '2027-07-31', lvl: 'Lanjut', scope: 'cv-nlp',
+      title: 'Computer Vision & NLP', project: 'Gesture Tracker Real-Time + Sentiment Analyzer Bahasa Indonesia',
+      stack: ['OpenCV', 'MediaPipe', 'YOLO', 'Transformers', 'Hugging Face'],
+      desc: 'Dua cabang AI paling populer: membuat komputer melihat dan membuatnya memahami bahasa.',
+      ms: ['Minggu 1: OpenCV, pengolahan citra, deteksi tepi, kontur, kamera real-time',
+        'Minggu 2: Deteksi dan pelacakan objek dengan YOLO, gestur tangan dengan MediaPipe',
+        'Minggu 3: NLP klasik, tokenisasi, stemming bahasa Indonesia, TF-IDF, word embedding, klasifikasi teks',
+        'Minggu 4: Transformers dan Hugging Face, fine-tuning model untuk sentimen dan topik bahasa Indonesia'],
+      minis: ['DSLR Image Metadata & Color Analyzer', 'Resume-to-JD Matcher'],
+      li: 'Postingan LinkedIn: demo pelacak gestur real-time dan analisis sentimen berbahasa Indonesia',
+      res: 'Dokumentasi OpenCV dan MediaPipe, Hugging Face NLP Course, CS231n' },
+    { id: 'aug27', label: 'Agustus 2027', short: 'Agu 27', from: '2027-08-01', to: '2027-08-31', lvl: 'Lanjut', scope: 'llm-rag',
+      title: 'LLM, RAG & AI Agent', project: 'Local RAG Knowledge Vault',
+      stack: ['LLM API', 'Prompt Engineering', 'Embedding', 'ChromaDB', 'FAISS', 'Agent'],
+      desc: 'Membangun aplikasi di atas large language model: dari prompt yang baik sampai asisten yang mencari dan memakai alat.',
+      ms: ['Minggu 1: Cara kerja LLM, prompt engineering, output terstruktur (JSON), memakai LLM API',
+        'Minggu 2: Embedding dan vector database (ChromaDB, FAISS), chunking dokumen',
+        'Minggu 3: RAG end-to-end, retrieval, reranking, jawaban dengan sitasi, evaluasi kualitas jawaban',
+        'Minggu 4: AI Agent, tool use, function calling, memori, proyek tanya jawab PDF kuliah'],
+      minis: ['Natural Language SQL-Agent', 'JSON Extractor dari Dokumen'],
+      li: 'Postingan LinkedIn: membuat asisten belajar dari PDF kuliah sendiri',
+      res: 'Dokumentasi Anthropic API, Hugging Face course, dokumentasi ChromaDB dan FAISS' },
+    { id: 'sep27', label: 'September 2027', short: 'Sep 27', from: '2027-09-01', to: '2027-09-30', lvl: 'Mahir', scope: 'mlops',
+      title: 'MLOps & Deployment', project: 'ML Model Serving API',
+      stack: ['FastAPI', 'Pydantic', 'Docker', 'GitHub Actions', 'MLflow'],
+      desc: 'Membawa model dari notebook ke produksi: API, kontainer, CI/CD, dan pemantauan.',
+      ms: ['Minggu 1: Python produksi, struktur paket, type hint, logging, konfigurasi, testing',
+        'Minggu 2: FastAPI dan Pydantic, membungkus model menjadi API tervalidasi',
+        'Minggu 3: Docker, GitHub Actions (CI/CD), pelacakan eksperimen dengan MLflow',
+        'Minggu 4: Deploy ke cloud gratis, pemantauan, dan proyek serving API lengkap'],
+      minis: ['Model Drift Detector', 'CI/CD Pipeline dengan GitHub Actions'],
+      li: 'Postingan LinkedIn: dari notebook ke API yang bisa dipanggil orang lain',
+      res: 'Made With ML, dokumentasi FastAPI dan Docker' },
+    { id: 'oct27', label: 'Oktober 2027', short: 'Okt 27', from: '2027-10-01', to: '2027-10-31', lvl: 'Mahir', scope: 'ai-app',
+      title: 'Sistem Rekomendasi & Aplikasi AI Full-Stack', project: 'Hybrid Recommendation Engine + Dashboard Web',
+      stack: ['Collaborative Filtering', 'Content-Based', 'NDCG', 'Full-stack', 'Dashboard'],
+      desc: 'Menggabungkan semua keterampilan menjadi produk: mesin rekomendasi dan aplikasi web yang bisa dipakai orang.',
+      ms: ['Minggu 1: Collaborative filtering (user-based, matrix factorization) dan content-based filtering',
+        'Minggu 2: Model hybrid, masalah cold-start, metrik ranking (NDCG, MAP)',
+        'Minggu 3: Aplikasi web interaktif, antarmuka, backend API, dashboard analitik',
+        'Minggu 4: Integrasi model ke aplikasi, deploy, dan uji dengan pengguna nyata'],
+      minis: ['Cold-Start Solver', '3D Data Viz dengan Three.js'],
+      li: 'Postingan LinkedIn: kenapa rekomendasi hybrid mengalahkan satu metode saja',
+      res: 'Google ML Crash Course (Recommendation Systems), dokumentasi framework web pilihanmu' },
+    { id: 'nov27', label: 'November 2027', short: 'Nov 27', from: '2027-11-01', to: '2027-11-24', lvl: 'Mahir', scope: 'capstone',
+      title: 'Capstone & Portofolio', project: 'Capstone Flagship: Multimodal AI Platform',
+      stack: ['Multimodal', 'Capstone', 'Portofolio', 'LinkedIn'],
+      desc: 'Satu proyek unggulan yang merangkum seluruh perjalanan, ditutup dengan audit portofolio dan showcase.',
+      ms: ['Minggu 1: Rancang arsitektur multimodal (teks, gambar, data tabular) dan kerangka repo',
+        'Minggu 2: Integrasikan modul dari proyek-proyek sebelumnya, termasuk AIRA',
+        'Minggu 3: Antarmuka, demo video, dokumentasi lengkap',
+        'Minggu 4: Audit portofolio GitHub, rapikan README, rilis dan presentasi akhir'],
+      minis: ['Audit Portofolio GitHub', 'LinkedIn Showcase 365 Hari'],
+      li: 'Postingan LinkedIn penutup: ringkasan perjalanan 365 hari',
+      res: '' }
+  ];
+
+  const QUOTES = [
+    'Satu kotak hijau hari ini lebih berharga dari sepuluh rencana besok.',
+    'Konsisten 45 menit setiap hari mengalahkan begadang sekali seminggu.',
+    'Kode jelek yang jalan hari ini lebih baik dari kode sempurna yang tidak pernah ditulis.',
+    'Bingung itu tanda otakmu sedang membangun koneksi baru.',
+    'Commit kecil, progres besar.',
+    'Setiap ahli pernah menjadi pemula yang tidak menyerah.',
+    'Error bukan musuh, error adalah petunjuk arah.'
+  ];
+
+  const pad = n => String(n).padStart(2, '0');
+  const $ = (s, r) => (r || document).querySelector(s);
+  const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  const dtf = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  function wib() {
+    const p = {};
+    dtf.formatToParts(new Date()).forEach(x => { p[x.type] = x.value; });
+    const h = (+p.hour) % 24, m = +p.minute, s = +p.second;
+    return { key: p.year + '-' + p.month + '-' + p.day, h: h, m: m, s: s, min: h * 60 + m, sec: h * 3600 + m * 60 + s };
+  }
+  const dayNum = key => { const a = key.split('-').map(Number); return Math.floor(Date.UTC(a[0], a[1] - 1, a[2]) / DAY_MS); };
+  const keyOf = num => { const t = new Date(num * DAY_MS); return t.getUTCFullYear() + '-' + pad(t.getUTCMonth() + 1) + '-' + pad(t.getUTCDate()); };
+  const dateObj = key => new Date(dayNum(key) * DAY_MS + DAY_MS / 2);
+  const dowOf = key => new Date(dayNum(key) * DAY_MS).getUTCDay();
+  const fmtLong = key => dateObj(key).toLocaleDateString('id-ID', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  const fmtShort = key => dateObj(key).toLocaleDateString('id-ID', { timeZone: 'UTC', day: 'numeric', month: 'short', year: 'numeric' });
+  const fmtChip = key => dateObj(key).toLocaleDateString('id-ID', { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'short' });
+  const toMin = s => { const a = s.split(':').map(Number); return a[0] * 60 + a[1]; };
+  const isRest = key => dowOf(key) === 0;
+
+  const START_NUM = dayNum(START_KEY);
+  const END_NUM = START_NUM + TOTAL_DAYS - 1;
+  const END_KEY = keyOf(END_NUM);
+  const ACTIVE = [];
+  const ACT_IDX = {};
+  for (let i = 0; i < TOTAL_DAYS; i++) {
+    const k = keyOf(START_NUM + i);
+    if (!isRest(k)) { ACTIVE.push(k); ACT_IDX[k] = ACTIVE.length; }
+  }
+  const TOTAL_ACTIVE = ACTIVE.length;
+  const canCheckin = key => key >= START_KEY && key <= END_KEY && !isRest(key);
+
+  function fmtDur(sec) {
+    sec = Math.max(0, Math.floor(sec));
+    const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+    return h > 0 ? h + 'j ' + m + 'm' : m + 'm ' + pad(s) + 'd';
+  }
+  const mmss = sec => pad(Math.floor(sec / 60)) + ':' + pad(sec % 60);
+  function greet(h) {
+    if (h >= 4 && h < 11) return 'Selamat pagi';
+    if (h >= 11 && h < 15) return 'Selamat siang';
+    if (h >= 15 && h < 18) return 'Selamat sore';
+    return 'Selamat malam';
+  }
+
+  function fixArr(a, n) { return Array.from({ length: n }, (_, i) => !!(a && a[i])); }
+  function defaultState() {
+    return { v: 1, preset: null, presetDay: '', schedules: {}, daily: {}, roadmap: {}, settings: { alarm: false, activeMonth: null, genProject: null, logLimit: 15 }, fired: {} };
+  }
+  function normalize(s) {
+    const b = defaultState();
+    if (s && typeof s === 'object') {
+      if (s.preset === 1 || s.preset === 2 || s.preset === 3 || s.preset === 4) b.preset = s.preset;
+      if (typeof s.presetDay === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s.presetDay)) b.presetDay = s.presetDay;
+      if (s.schedules && typeof s.schedules === 'object') {
+        [1, 2, 3, 4].forEach(p => {
+          const arr = s.schedules[p];
+          if (Array.isArray(arr) && arr.length === PRESETS[p].blocks.length && arr.every(x => x && /^\d{2}:\d{2}$/.test(x.start) && /^\d{2}:\d{2}$/.test(x.end))) {
+            b.schedules[p] = PRESETS[p].blocks.map((blk, i) => Object.assign({}, blk, { start: arr[i].start, end: arr[i].end }));
+          }
+        });
+      }
+      if (s.daily && typeof s.daily === 'object') {
+        Object.keys(s.daily).forEach(k => {
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(k)) return;
+          const d = s.daily[k] || {};
+          b.daily[k] = {
+            done: (d.done && typeof d.done === 'object') ? d.done : {},
+            committed: !!d.committed,
+            level: Math.min(4, Math.max(0, +d.level || 0)),
+            logs: Array.isArray(d.logs) ? d.logs.filter(l => l && typeof l.text === 'string').map(l => ({ t: String(l.t || ''), text: l.text, project: String(l.project || ''), commit: String(l.commit || '') })) : [],
+            focus: +d.focus || 0,
+            preset: +d.preset || 0
+          };
+        });
+      }
+      if (s.settings && typeof s.settings === 'object') {
+        b.settings.alarm = !!s.settings.alarm;
+        b.settings.activeMonth = ROADMAP.some(r => r.id === s.settings.activeMonth) ? s.settings.activeMonth : null;
+        b.settings.genProject = ROADMAP.some(r => r.id === s.settings.genProject) ? s.settings.genProject : null;
+        b.settings.logLimit = Math.max(15, +s.settings.logLimit || 15);
+      }
+      if (s.fired && typeof s.fired === 'object') b.fired = s.fired;
+    }
+    ROADMAP.forEach(r => {
+      const x = s && s.roadmap && s.roadmap[r.id];
+      b.roadmap[r.id] = { m: fixArr(x && x.m, r.ms.length), p: fixArr(x && x.p, r.minis.length), l: !!(x && x.l) };
+    });
+    return b;
+  }
+  function loadState() {
+    let raw = null, parsed = null;
+    try { raw = localStorage.getItem(STORE_KEY); } catch (e) { raw = null; }
+    if (raw) { try { parsed = JSON.parse(raw); } catch (e) { parsed = null; } }
+    return normalize(parsed);
+  }
+  function saveState() { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) { /* penyimpanan tidak tersedia */ } }
+
+  let state = loadState();
+  let activeTab = 'fokus';
+  let editingId = null;
+  let focusId = '';
+  let lastKey = wib().key;
+  let genProjectId = null;
+  let pendingDel = '';
+  let tipPinned = false;
+  let justKey = '';
+
+  const EMPTY_DAY = { done: {}, committed: false, level: 0, logs: [], focus: 0, preset: 0 };
+  const peek = key => state.daily[key] || EMPTY_DAY;
+  function ensureDay(key) {
+    if (!state.daily[key]) state.daily[key] = { done: {}, committed: false, level: 0, logs: [], focus: 0, preset: 0 };
+    return state.daily[key];
+  }
+  function presetFor(key) {
+    if (state.presetDay === key && PRESETS[state.preset]) return state.preset;
+    const w = dowOf(key);
+    return w === 6 ? 3 : (w === 5 ? 4 : 1);
+  }
+  const curPreset = () => presetFor(wib().key);
+  function getBlocks(pid) {
+    if (!pid) {
+      const k = wib().key;
+      if (isRest(k)) return [];
+      pid = presetFor(k);
+    }
+    return state.schedules[pid] || PRESETS[pid].blocks;
+  }
+  function editableBlocks(pid) {
+    if (!state.schedules[pid]) state.schedules[pid] = PRESETS[pid].blocks.map(b => Object.assign({}, b));
+    return state.schedules[pid];
+  }
+  const currentBlock = (blocks, min) => blocks.find(b => min >= toMin(b.start) && min < toMin(b.end));
+  const nextBlock = (blocks, min) => blocks.filter(b => toMin(b.start) > min).sort((a, b) => toMin(a.start) - toMin(b.start))[0];
+  function calcLevel(d, blocks) {
+    if (!blocks.length) return 1;
+    const n = blocks.filter(b => d.done[b.id]).length;
+    return Math.min(4, Math.max(1, Math.ceil(n / blocks.length * 4)));
+  }
+  function phaseFor(key) {
+    const hit = ROADMAP.find(r => key >= r.from && key <= r.to);
+    if (hit) return hit;
+    return key < ROADMAP[0].from ? ROADMAP[0] : ROADMAP[ROADMAP.length - 1];
+  }
+  const currentRoadmapId = key => phaseFor(key).id;
+  const phaseTotal = r => r.ms.length + r.minis.length + 1;
+  function phaseProg(r) {
+    const x = state.roadmap[r.id];
+    return x.m.filter(Boolean).length + x.p.filter(Boolean).length + (x.l ? 1 : 0);
+  }
+  function stats() {
+    const today = wib().key;
+    let total = 0, longest = 0, run = 0;
+    ACTIVE.forEach(k => {
+      const d = state.daily[k];
+      if (d && d.committed) { total++; run++; if (run > longest) longest = run; } else run = 0;
+    });
+    let idx = -1;
+    for (let i = ACTIVE.length - 1; i >= 0; i--) { if (ACTIVE[i] <= today) { idx = i; break; } }
+    let cur = 0;
+    if (idx >= 0) {
+      const dd = state.daily[ACTIVE[idx]];
+      if (ACTIVE[idx] === today && !(dd && dd.committed)) idx--;
+      while (idx >= 0) {
+        const d2 = state.daily[ACTIVE[idx]];
+        if (d2 && d2.committed) { cur++; idx--; } else break;
+      }
+    }
+    return { total: total, longest: longest, cur: cur };
+  }
+  function dayLabel(key) {
+    if (key < START_KEY) return 'Mulai ' + fmtShort(START_KEY);
+    if (key > END_KEY) return 'Perjalanan 365 hari tuntas';
+    if (isRest(key)) return 'Hari istirahat';
+    return 'Hari belajar ke-' + ACT_IDX[key] + ' dari ' + TOTAL_ACTIVE;
+  }
+  function rangeNote(key) {
+    if (key < START_KEY) return 'Check-in aktif mulai ' + fmtShort(START_KEY) + '.';
+    if (key > END_KEY) return 'Periode roadmap sudah berakhir pada ' + fmtShort(END_KEY) + '.';
+    return '';
+  }
+
+  function icons() {
+    try {
+      if (window.lucide && window.lucide.createIcons) {
+        window.lucide.createIcons();
+        $$('svg[data-lucide]').forEach(s => s.removeAttribute('data-lucide'));
+      }
+    } catch (e) { /* ikon gagal dimuat */ }
+  }
+
+  let actx = null;
+  function ensureAudio() {
+    try {
+      if (!actx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) actx = new AC(); }
+      if (actx && actx.state === 'suspended') actx.resume();
+    } catch (e) { /* audio tidak tersedia */ }
+  }
+  function chime() {
+    ensureAudio();
+    if (!actx) return;
+    try {
+      const t0 = actx.currentTime;
+      [[880, 0], [1318.5, 0.18], [1760, 0.36]].forEach(pair => {
+        const o = actx.createOscillator(), g = actx.createGain();
+        o.type = 'sine';
+        o.frequency.value = pair[0];
+        g.gain.setValueAtTime(0.0001, t0 + pair[1]);
+        g.gain.exponentialRampToValueAtTime(0.14, t0 + pair[1] + 0.03);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + pair[1] + 1.1);
+        o.connect(g); g.connect(actx.destination);
+        o.start(t0 + pair[1]); o.stop(t0 + pair[1] + 1.2);
+      });
+    } catch (e) { /* abaikan */ }
+  }
+  document.addEventListener('pointerdown', ensureAudio, { once: true });
+
+  const reduced = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  function flash(el, cls, ms) {
+    if (!el) return;
+    el.classList.remove(cls);
+    void el.offsetWidth;
+    el.classList.add(cls);
+    setTimeout(() => el.classList.remove(cls), ms);
+  }
+  function burst(x, y, count) {
+    if (reduced() || !document.body.animate) return;
+    const colors = ['#0e4429', '#006d32', '#26a641', '#39d353', '#39d353', '#58a6ff'];
+    const n = count || 30;
+    for (let i = 0; i < n; i++) {
+      const s = document.createElement('span');
+      const size = 6 + Math.random() * 7;
+      s.style.cssText = 'position:fixed;left:' + (x - size / 2) + 'px;top:' + (y - size / 2) + 'px;width:' + size + 'px;height:' + size + 'px;border-radius:2px;background:' + colors[i % colors.length] + ';pointer-events:none;z-index:90';
+      document.body.appendChild(s);
+      const ang = Math.random() * Math.PI * 2, dist = 60 + Math.random() * (n > 40 ? 260 : 140);
+      const dx = Math.cos(ang) * dist, dy = Math.sin(ang) * dist - 50;
+      const a = s.animate([
+        { transform: 'translate(0,0) scale(1) rotate(0deg)', opacity: 1 },
+        { transform: 'translate(' + dx + 'px,' + (dy + 110) + 'px) scale(.3) rotate(' + (Math.random() * 540 - 270) + 'deg)', opacity: 0 }
+      ], { duration: 900 + Math.random() * 700, easing: 'cubic-bezier(.2,.7,.3,1)' });
+      a.onfinish = () => { if (s.parentNode) s.parentNode.removeChild(s); };
+    }
+  }
+  function ripple(b, e) {
+    if (reduced()) return;
+    const r = b.getBoundingClientRect();
+    const size = Math.max(r.width, r.height) * 2;
+    const x = e.detail ? e.clientX - r.left : r.width / 2;
+    const y = e.detail ? e.clientY - r.top : r.height / 2;
+    const el = document.createElement('span');
+    el.className = 'rip';
+    el.style.cssText = 'width:' + size + 'px;height:' + size + 'px;left:' + (x - size / 2) + 'px;top:' + (y - size / 2) + 'px';
+    b.appendChild(el);
+    setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); }, 650);
+  }
+  function countUp(root) {
+    if (!root || reduced()) return;
+    $$('[data-count]', root).forEach(el => {
+      const to = parseFloat(el.dataset.count), dec = +el.dataset.dec || 0;
+      if (!to) return;
+      const t0 = performance.now(), dur = 800;
+      (function step(t) {
+        const p = Math.min(1, (t - t0) / dur);
+        el.textContent = (to * (1 - Math.pow(1 - p, 3))).toFixed(dec);
+        if (p < 1) requestAnimationFrame(step); else el.textContent = to.toFixed(dec);
+      })(t0);
+    });
+  }
+  function moveInd() {
+    const ind = $('#tab-ind'), t = $('.tab[aria-selected="true"]');
+    if (!ind || !t) return;
+    ind.style.width = t.offsetWidth + 'px';
+    ind.style.transform = 'translateX(' + t.offsetLeft + 'px)';
+  }
+  function startTwinkle() {
+    const cv = $('#twinkle');
+    if (!cv || reduced() || !cv.getContext) return;
+    const ctx = cv.getContext('2d');
+    if (!ctx) return;
+    const S = 16, P = 20;
+    const colors = ['rgba(14,68,41,', 'rgba(0,109,50,', 'rgba(38,166,65,', 'rgba(57,211,83,'];
+    let W = 0, H = 0, cols = 0, rows = 0, last = 0;
+    const live = [];
+    function resize() {
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      W = window.innerWidth; H = window.innerHeight;
+      cv.width = Math.floor(W * dpr); cv.height = Math.floor(H * dpr);
+      cv.style.width = W + 'px'; cv.style.height = H + 'px';
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      cols = Math.ceil(W / P); rows = Math.ceil(H / P);
+      live.length = 0;
+    }
+    resize();
+    window.addEventListener('resize', resize);
+    function frame(now) {
+      requestAnimationFrame(frame);
+      if (document.hidden || now - last < 45) return;
+      last = now;
+      ctx.clearRect(0, 0, W, H);
+      if (live.length < 70 && Math.random() < 0.6) {
+        live.push({ c: Math.floor(Math.random() * cols), r: Math.floor(Math.random() * rows), b: now, l: 2600 + Math.random() * 3200, v: Math.floor(Math.random() * 4), a: 0.14 + Math.random() * 0.2 });
+      }
+      for (let i = live.length - 1; i >= 0; i--) {
+        const q = live[i];
+        const t = (now - q.b) / q.l;
+        if (t >= 1) { live.splice(i, 1); continue; }
+        ctx.fillStyle = colors[q.v] + (Math.sin(Math.PI * t) * q.a).toFixed(3) + ')';
+        ctx.fillRect(q.c * P, q.r * P, S, S);
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+
+  function toast(msg, kind) {
+    const wrap = $('#toasts');
+    const el = document.createElement('div');
+    el.className = 'toast ' + (kind || 'info');
+    el.textContent = msg;
+    wrap.appendChild(el);
+    while (wrap.children.length > 3) wrap.removeChild(wrap.firstChild);
+    setTimeout(() => { el.classList.add('out'); setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); }, 280); }, 3400);
+  }
+
+  async function copyText(text) {
+    try { await navigator.clipboard.writeText(text); return true; } catch (e) { /* lanjut ke cadangan */ }
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+      document.body.appendChild(ta); ta.select();
+      const ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      if (ok) return true;
+    } catch (e) { /* abaikan */ }
+    return false;
+  }
+  async function copyWithToast(text, label) {
+    if (await copyText(text)) toast(label + ' disalin ke clipboard', 'ok');
+    else openModal({ title: 'Salin manual', desc: 'Browser menolak akses clipboard. Teks sudah terpilih, tekan Ctrl+C atau tahan lalu salin.', value: text, readonly: true, actions: [{ label: 'Tutup', fn: closeModal }] });
+  }
+
+  function openModal(cfg) {
+    $('#modal-title').textContent = cfg.title || '';
+    $('#modal-desc').textContent = cfg.desc || '';
+    $('#modal-extra').innerHTML = cfg.extraHtml || '';
+    const ta = $('#modal-text');
+    ta.value = cfg.value || '';
+    ta.readOnly = !!cfg.readonly;
+    ta.placeholder = cfg.placeholder || '';
+    const acts = $('#modal-actions');
+    acts.innerHTML = '';
+    (cfg.actions || []).forEach(a => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'btn' + (a.primary ? ' btn-primary' : '');
+      b.textContent = a.label;
+      b.addEventListener('click', a.fn);
+      acts.appendChild(b);
+    });
+    $('#modal').hidden = false;
+    icons();
+    setTimeout(() => { ta.focus(); if (cfg.readonly) ta.select(); }, 30);
+  }
+  function closeModal() { $('#modal').hidden = true; }
+
+  function buildBackup() {
+    return JSON.stringify({ app: 'roadmap365', version: 1, exportedAt: new Date().toISOString(), data: state }, null, 2);
+  }
+  function tryDownload(name, text) {
+    try {
+      const blob = new Blob([text], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = name;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+    } catch (e) { /* diblokir */ }
+  }
+  function openExport() {
+    const text = buildBackup();
+    const name = 'roadmap365-backup-' + wib().key + '.json';
+    openModal({
+      title: 'Export Backup', readonly: true, value: text,
+      desc: 'Salin JSON ini lalu simpan sebagai file .json. Tombol Unduh bekerja jika file dibuka langsung di browser; di dalam Artifacts unduhan bisa diblokir.',
+      actions: [
+        { label: 'Salin JSON', primary: true, fn: () => copyWithToast(text, 'Backup') },
+        { label: 'Unduh .json', fn: () => { tryDownload(name, text); toast('Jika file tidak terunduh, gunakan Salin JSON', 'info'); } },
+        { label: 'Tutup', fn: closeModal }
+      ]
+    });
+  }
+  function openImport() {
+    openModal({
+      title: 'Import Backup', value: '', placeholder: 'Pilih file backup atau tempel isi JSON di sini',
+      desc: 'Data saat ini akan ditimpa oleh isi backup.',
+      extraHtml: '<input id="imp-file" type="file" accept="application/json,.json" class="field" aria-label="File backup">',
+      actions: [
+        { label: 'Impor & Timpa Data', primary: true, fn: doImport },
+        { label: 'Batal', fn: closeModal }
+      ]
+    });
+    const f = $('#imp-file');
+    if (f) f.addEventListener('change', () => {
+      const file = f.files && f.files[0];
+      if (!file) return;
+      const r = new FileReader();
+      r.onload = () => { $('#modal-text').value = String(r.result || ''); };
+      r.readAsText(file);
+    });
+  }
+  function doImport() {
+    let obj;
+    try { obj = JSON.parse($('#modal-text').value); } catch (e) { toast('Isi backup bukan JSON yang valid', 'warn'); return; }
+    const data = obj && obj.data ? obj.data : obj;
+    if (!data || typeof data !== 'object' || !(data.daily || data.roadmap || data.schedules)) { toast('File ini bukan backup Roadmap 365', 'warn'); return; }
+    state = normalize(data);
+    saveState();
+    closeModal();
+    genProjectId = state.settings.genProject || currentRoadmapId(wib().key);
+    initGen();
+    renderAlarm();
+    renderAll();
+    toast('Backup berhasil diimpor', 'ok');
+  }
+
+  function renderHeader() {
+    const st = stats();
+    $('#hdr-streak').textContent = st.cur;
+    $('#hdr-streak-chip').classList.toggle('hot', st.cur > 0);
+    $('#hdr-date').textContent = fmtChip(wib().key);
+  }
+
+  function focusIdFor(n) {
+    if (isRest(n.key)) return 'rest';
+    const blocks = getBlocks();
+    const cur = currentBlock(blocks, n.min);
+    if (cur) return cur.id;
+    const nxt = nextBlock(blocks, n.min);
+    return nxt ? 'n' + nxt.id : 'none';
+  }
+
+  function renderWeekStrip(n) {
+    const mon = dayNum(n.key) - ((dowOf(n.key) + 6) % 7);
+    let html = '';
+    for (let i = 0; i < 7; i++) {
+      const k = keyOf(mon + i);
+      const rest = isRest(k);
+      const out = k < START_KEY || k > END_KEY;
+      const d = state.daily[k];
+      const lv = d && d.committed ? d.level : 0;
+      const cls = 'wd' + (k === n.key ? ' today' : '') + (rest ? ' rest' : '') + (out ? ' out' : '');
+      html += '<div class="' + cls + '" role="listitem" aria-label="' + esc(fmtLong(k)) + (rest ? ', hari istirahat' : '') + '">' +
+        '<span class="wd-l">' + DAYS_SHORT[dowOf(k)] + '</span><span class="wd-n mono">' + (+k.slice(8)) + '</span>' +
+        (rest ? '<i data-lucide="moon" class="ic" style="width:13px;height:13px"></i>' : '<span class="sq l' + lv + '"></span>') + '</div>';
+    }
+    const el = $('#week-strip');
+    el.innerHTML = html;
+    flash(el, 'stagger-in', 900);
+  }
+
+  function renderWeek(n) {
+    const ph = phaseFor(n.key);
+    const wi = Math.min(ph.ms.length - 1, Math.max(0, Math.floor((dayNum(n.key) - dayNum(ph.from)) / 7)));
+    const done = state.roadmap[ph.id].m[wi];
+    $('#week-body').innerHTML = '<div class="mt-6 pt-5 border-t border-line">' +
+      '<div class="flex flex-wrap items-center justify-between gap-2"><span class="eyebrow"><i data-lucide="book-open" class="ic"></i>Materi Minggu Ini</span><span class="tag lvl">' + esc(ph.lvl) + ' · ' + esc(ph.short) + '</span></div>' +
+      '<h3 class="mt-2 font-semibold">' + esc(ph.title) + '</h3>' +
+      '<p class="mt-1 text-sm text-mute max-w-[65ch]">' + esc(ph.ms[wi]) + '</p>' +
+      '<div class="mt-3 flex flex-wrap gap-2">' +
+        '<button class="btn btn-sm" data-act="wk-toggle" data-id="' + ph.id + '" data-i="' + wi + '"><i data-lucide="' + (done ? 'rotate-ccw' : 'check') + '" class="ic"></i>' + (done ? 'Batalkan selesai' : 'Tandai milestone selesai') + '</button>' +
+        '<button class="btn btn-sm" data-act="open-phase" data-id="' + ph.id + '"><i data-lucide="map" class="ic"></i>Buka roadmap</button>' +
+      '</div></div>';
+  }
+
+  function renderFocus() {
+    const n = wib();
+    const blocks = getBlocks();
+    const cur = currentBlock(blocks, n.min);
+    const nxt = nextBlock(blocks, n.min);
+    const d = peek(n.key);
+    focusId = focusIdFor(n);
+    $('#fc-date').textContent = greet(n.h) + ' · ' + fmtLong(n.key);
+    $('#fc-day').textContent = dayLabel(n.key);
+    renderWeekStrip(n);
+    let html;
+    if (isRest(n.key)) {
+      const first = getBlocks(1)[0].start;
+      html = '<div class="eyebrow"><i data-lucide="moon" class="ic"></i>Hari istirahat</div>' +
+        '<h2 class="mt-3 text-2xl sm:text-3xl font-semibold tracking-tight" style="text-wrap:balance">Minggu adalah waktu mengisi ulang</h2>' +
+        '<p class="mt-3 text-sm text-mute max-w-[60ch]">Tidak ada jadwal dan tidak ada check-in hari ini. Streak-mu tetap aman, hari Minggu tidak dihitung. Jadwal Senin mulai pukul ' + first + ' WIB.</p>' +
+        '<p class="mt-4 text-sm text-mute">Senin mulai dalam <span id="fc-left" class="mono text-ink"></span></p>';
+    } else if (cur) {
+      const isDone = !!d.done[cur.id];
+      html = '<div class="flex flex-wrap items-center justify-between gap-2"><span class="eyebrow live"><span class="dot"></span>Fokus Sekarang</span><span class="mono text-sm text-mute">' + cur.start + '–' + cur.end + '</span></div>' +
+        '<h2 class="mt-3 text-2xl sm:text-3xl font-semibold tracking-tight" style="text-wrap:balance">' + esc(cur.label) + '</h2>' +
+        '<div class="bar mt-5" role="progressbar" aria-label="Progres blok saat ini" aria-valuemin="0" aria-valuemax="100"><i id="fc-bar"></i></div>' +
+        '<div class="mt-2 flex justify-between gap-3 text-sm"><span id="fc-pct" class="mono text-mute"></span><span id="fc-left" class="mono"></span></div>' +
+        '<div class="mt-4"><button class="btn" data-act="toggle" data-id="' + cur.id + '"><i data-lucide="' + (isDone ? 'rotate-ccw' : 'check') + '" class="ic"></i>' + (isDone ? 'Batalkan selesai' : 'Tandai blok ini selesai') + '</button></div>';
+    } else if (nxt) {
+      html = '<div class="flex flex-wrap items-center justify-between gap-2"><span class="eyebrow">Berikutnya</span><span class="mono text-sm text-mute">' + nxt.start + '–' + nxt.end + '</span></div>' +
+        '<h2 class="mt-3 text-2xl sm:text-3xl font-semibold tracking-tight" style="text-wrap:balance">' + esc(nxt.label) + '</h2>' +
+        '<p class="mt-5 text-sm text-mute">Mulai dalam <span id="fc-left" class="mono text-ink"></span></p>';
+    } else {
+      html = '<div class="eyebrow">Jadwal selesai</div>' +
+        '<h2 class="mt-3 text-2xl font-semibold tracking-tight">Tidak ada blok aktif lagi hari ini</h2>' +
+        '<p class="mt-3 text-sm text-mute">' + (d.committed ? 'Kotak hijau hari ini sudah terisi. Istirahat yang cukup.' : 'Kalau ada yang sudah kamu kerjakan, isi kotak hijau sebelum tidur.') + '</p>';
+    }
+    $('#focus-body').innerHTML = html;
+    renderWeek(n);
+    icons();
+    tickFocus(n);
+  }
+  function tickFocus(n) {
+    if (isRest(n.key)) {
+      const l = $('#fc-left');
+      if (l) l.textContent = fmtDur(86400 - n.sec);
+      return;
+    }
+    const blocks = getBlocks();
+    const cur = currentBlock(blocks, n.min);
+    if (cur) {
+      const s = toMin(cur.start) * 60, e = toMin(cur.end) * 60;
+      const p = Math.min(1, Math.max(0, (n.sec - s) / (e - s)));
+      const bar = $('#fc-bar'), pct = $('#fc-pct'), left = $('#fc-left');
+      if (bar) { bar.style.width = (p * 100).toFixed(1) + '%'; if (bar.parentNode) bar.parentNode.setAttribute('aria-valuenow', String(Math.round(p * 100))); }
+      if (pct) pct.textContent = Math.floor(p * 100) + '% berjalan';
+      if (left) left.textContent = 'sisa ' + fmtDur(e - n.sec);
+    } else {
+      const nxt = nextBlock(blocks, n.min);
+      const left = $('#fc-left');
+      if (nxt && left) left.textContent = fmtDur(toMin(nxt.start) * 60 - n.sec);
+    }
+  }
+
+  function tilesHtml(st) {
+    return '<div class="grid grid-cols-3 gap-2">' +
+      '<div class="rounded-lg border border-line bg-canvas px-3 py-2"><div class="text-[11px] text-mute leading-tight">Current Streak</div><div class="mono text-xl font-bold mt-1"><span data-count="' + st.cur + '">' + st.cur + '</span><span class="text-xs font-medium text-mute"> hari</span></div></div>' +
+      '<div class="rounded-lg border border-line bg-canvas px-3 py-2"><div class="text-[11px] text-mute leading-tight">Longest Streak</div><div class="mono text-xl font-bold mt-1"><span data-count="' + st.longest + '">' + st.longest + '</span><span class="text-xs font-medium text-mute"> hari</span></div></div>' +
+      '<div class="rounded-lg border border-line bg-canvas px-3 py-2"><div class="text-[11px] text-mute leading-tight">Total Hari Hijau</div><div class="mono text-xl font-bold mt-1"><span data-count="' + st.total + '">' + st.total + '</span></div></div>' +
+      '</div>';
+  }
+
+  function renderCheckin() {
+    const n = wib();
+    const d = peek(n.key);
+    const blocks = getBlocks();
+    const done = blocks.filter(b => d.done[b.id]).length;
+    const lv = calcLevel(d, blocks);
+    const st = stats();
+    const ok = canCheckin(n.key);
+    const shown = d.committed ? d.level : lv;
+    const squares = [1, 2, 3, 4].map(i => '<span class="sq l' + i + (shown === i ? ' on' : '') + '"></span>').join('');
+    let top;
+    if (isRest(n.key)) {
+      top = '<div class="flex items-center gap-3"><span class="restbox"><i data-lucide="moon" class="ic"></i></span><div class="min-w-0"><div class="font-semibold leading-snug">Hari Minggu libur check-in</div><div class="text-sm text-mute">Streak tidak terputus. Check-in dibuka lagi hari Senin.</div></div></div>';
+    } else if (d.committed) {
+      top = '<div class="flex items-center gap-3"><span class="sq big l' + d.level + '"></span><div class="min-w-0"><div class="font-semibold leading-snug">Kotak hijau hari ini sudah terisi</div><div class="text-sm text-mute">Level ' + d.level + ' · ' + done + ' dari ' + blocks.length + ' tugas selesai</div></div></div>' +
+        '<button class="btn w-full mt-4" data-act="uncheckin">Batalkan check-in hari ini</button>';
+    } else {
+      const C = 2 * Math.PI * 18;
+      const frac = blocks.length ? done / blocks.length : 0;
+      const ring = '<svg width="52" height="52" viewBox="0 0 44 44" class="flex-none" aria-hidden="true"><circle cx="22" cy="22" r="18" fill="none" stroke="#21262d" stroke-width="5"/><circle class="ringp" cx="22" cy="22" r="18" fill="none" stroke="#39d353" stroke-width="5" stroke-linecap="round" stroke-dasharray="' + C.toFixed(2) + '" style="--c:' + C.toFixed(2) + ';--o:' + (C * (1 - frac)).toFixed(2) + '" transform="rotate(-90 22 22)"/><text x="22" y="26" text-anchor="middle" font-size="11" font-weight="700" fill="#e6edf3" font-family="JetBrains Mono, monospace">' + done + '/' + blocks.length + '</text></svg>';
+      top = '<button class="btn btn-primary btn-big" data-act="checkin"' + (ok ? '' : ' disabled') + '><i data-lucide="check" class="ic"></i>Selesai &amp; Isi Kotak Hijau Hari Ini</button>' +
+        '<div class="mt-4 flex items-center gap-3">' + ring + '<div class="min-w-0 text-sm"><div class="font-medium">' + done + ' dari ' + blocks.length + ' tugas selesai</div><div class="text-mute inline-flex items-center gap-1.5">Level ' + lv + ' ' + squares + '</div></div></div>' +
+        (ok ? '' : '<p class="mt-2 text-[13px] text-warn">' + esc(rangeNote(n.key)) + '</p>');
+    }
+    $('#checkin-card').innerHTML = '<div class="eyebrow mb-3">Kotak Hijau Hari Ini</div>' + top + '<div class="mt-5">' + tilesHtml(st) + '</div>';
+    icons();
+  }
+
+  function renderSchedule() {
+    const n = wib();
+    const rest = isRest(n.key);
+    const pid = presetFor(n.key);
+    const blocks = getBlocks();
+    const d = peek(n.key);
+    const cur = currentBlock(blocks, n.min);
+    $('#preset-wrap').hidden = rest;
+    if (rest) {
+      $('#sch-count').textContent = 'Libur';
+      $('#preset-desc').textContent = 'Hari Minggu tidak ada jadwal belajar';
+      $('#btn-reset-preset').hidden = true;
+      $('#schedule').innerHTML = '<li class="srow" style="grid-template-columns:auto minmax(0,1fr)"><span class="restbox"><i data-lucide="moon" class="ic"></i></span><div class="min-w-0"><div class="font-medium">Tidak ada jadwal hari ini</div><div class="text-sm text-mute">Pakai hari ini untuk istirahat atau mengulang materi dengan santai. Jadwal Senin mulai pukul ' + getBlocks(1)[0].start + ' WIB.</div></div></li>';
+      icons();
+      return;
+    }
+    $('#sch-count').textContent = blocks.filter(b => d.done[b.id]).length + '/' + blocks.length + ' selesai';
+    $('#preset-desc').textContent = PRESETS[pid].name + ' · ' + PRESETS[pid].desc;
+    $$('.preset-btn').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.p === pid)));
+    $('#btn-reset-preset').hidden = !state.schedules[pid];
+    $('#schedule').innerHTML = blocks.map(b => {
+      if (editingId === b.id) {
+        return '<li class="srow edit"><div style="grid-column:1/-1" class="flex flex-wrap items-center gap-2">' +
+          '<span class="w-full text-sm font-medium">' + esc(b.label) + '</span>' +
+          '<label class="sr-only" for="ed-start">Jam mulai</label><input id="ed-start" class="tinput" type="time" value="' + b.start + '">' +
+          '<span class="text-mute">sampai</span>' +
+          '<label class="sr-only" for="ed-end">Jam selesai</label><input id="ed-end" class="tinput" type="time" value="' + b.end + '">' +
+          '<button class="btn btn-primary btn-sm" data-act="save-edit" data-id="' + b.id + '">Simpan</button>' +
+          '<button class="btn btn-sm" data-act="cancel-edit">Batal</button></div></li>';
+      }
+      const k = KINDS[b.kind];
+      const isDone = !!d.done[b.id];
+      const isActive = !!(cur && cur.id === b.id);
+      const isPast = toMin(b.end) <= n.min;
+      const cls = 'srow' + (isActive ? ' active' : '') + (isDone ? ' done' : '') + (isPast ? ' past' : '');
+      return '<li class="' + cls + '">' +
+        '<button type="button" class="check' + (isDone && justKey === 's:' + b.id ? ' just' : '') + '" role="checkbox" aria-checked="' + isDone + '" aria-label="Tandai selesai: ' + esc(b.label) + '" data-act="toggle" data-id="' + b.id + '">' + CHECK_SVG + '</button>' +
+        '<div class="min-w-0"><div class="flex flex-wrap items-center gap-x-2 gap-y-1"><span class="mono text-[13px] text-mute whitespace-nowrap">' + b.start + '–' + b.end + '</span>' +
+        (isActive ? '<span class="badge now">Sedang berjalan</span>' : '') +
+        (k.badge ? '<span class="badge ' + b.kind + '">' + k.badge + '</span>' : '') + '</div>' +
+        '<div class="mt-0.5 flex items-center gap-2"><i data-lucide="' + k.icon + '" class="ic text-mute"></i><span class="lbl font-medium">' + esc(b.label) + '</span></div></div>' +
+        '<button type="button" class="icon-btn" data-act="edit" data-id="' + b.id + '" aria-label="Edit jam: ' + esc(b.label) + '"><i data-lucide="pencil" class="ic"></i></button></li>';
+    }).join('');
+    icons();
+  }
+
+  function toggleBlock(id) {
+    const n = wib();
+    const d = ensureDay(n.key);
+    if (d.done[id]) delete d.done[id]; else d.done[id] = true;
+    if (d.committed) d.level = calcLevel(d, getBlocks());
+    saveState();
+    justKey = d.done[id] ? 's:' + id : '';
+    renderAll();
+    justKey = '';
+  }
+  function doCheckin() {
+    const n = wib();
+    if (!canCheckin(n.key)) { toast(rangeNote(n.key) || 'Check-in tidak tersedia hari ini', 'warn'); return; }
+    const cbtn = $('#checkin-card [data-act="checkin"]');
+    const br = cbtn ? cbtn.getBoundingClientRect() : null;
+    const d = ensureDay(n.key);
+    d.committed = true;
+    d.preset = presetFor(n.key);
+    d.level = calcLevel(d, getBlocks());
+    saveState();
+    renderAll();
+    const card = $('#checkin-card');
+    card.classList.add('pop');
+    card.addEventListener('animationend', () => card.classList.remove('pop'), { once: true });
+    flash($('#checkin-card .sq.big'), 'stamp', 800);
+    countUp($('#checkin-card'));
+    const st = stats();
+    const marks = [3, 7, 14, 21, 30, 50, 75, 100, 150, 200, 250, 300];
+    const cx = br ? br.left + br.width / 2 : window.innerWidth / 2;
+    const cy = br ? br.top + br.height / 2 : window.innerHeight / 2;
+    burst(cx, cy, 30);
+    if (marks.indexOf(st.cur) >= 0) {
+      setTimeout(() => burst(window.innerWidth / 2, window.innerHeight / 3, 80), 350);
+      toast('Streak ' + st.cur + ' hari! Pertahankan ritmenya.', 'ok');
+    } else {
+      toast('Kotak hijau terisi, level ' + d.level + '. Streak ' + st.cur + ' hari.', 'ok');
+    }
+  }
+  function undoCheckin() {
+    const d = ensureDay(wib().key);
+    d.committed = false; d.level = 0;
+    saveState(); renderAll();
+    toast('Check-in hari ini dibatalkan', 'info');
+  }
+  function saveEdit(id) {
+    const s = $('#ed-start').value, e = $('#ed-end').value;
+    if (!/^\d{2}:\d{2}$/.test(s) || !/^\d{2}:\d{2}$/.test(e)) { toast('Isi jam mulai dan jam selesai', 'warn'); return; }
+    if (toMin(e) <= toMin(s)) { toast('Jam selesai harus setelah jam mulai', 'warn'); return; }
+    const blk = editableBlocks(curPreset()).find(b => b.id === id);
+    if (blk) { blk.start = s; blk.end = e; }
+    editingId = null;
+    saveState();
+    renderAll();
+    toast('Jam jadwal diperbarui', 'ok');
+  }
+
+  function renderRoadmap() {
+    const n = wib();
+    const curId = currentRoadmapId(n.key);
+    const selId = state.settings.activeMonth || curId;
+    const sel = ROADMAP.find(r => r.id === selId) || ROADMAP[0];
+    const totalDone = ROADMAP.reduce((a, r) => a + phaseProg(r), 0);
+    const totalAll = ROADMAP.reduce((a, r) => a + phaseTotal(r), 0);
+    const pct = Math.round(totalDone / totalAll * 100);
+    const chips = ROADMAP.map(r => '<button class="mchip" data-act="month" data-id="' + r.id + '" aria-pressed="' + (r.id === sel.id) + '"><span class="font-semibold text-sm">' + esc(r.short) + (r.id === curId ? ' <span class="text-glow" aria-label="fase berjalan">●</span>' : '') + '</span><small>' + esc(r.lvl) + '</small><small class="mono">' + phaseProg(r) + '/' + phaseTotal(r) + ' selesai</small></button>').join('');
+    const tl = ROADMAP.map((r, i) => {
+      const days = dayNum(r.to) - dayNum(r.from) + 1;
+      const f = phaseProg(r) / phaseTotal(r);
+      let marker = '';
+      if (n.key >= r.from && n.key <= r.to) {
+        const p = Math.min(1, Math.max(0, (dayNum(n.key) - dayNum(r.from) + 0.5) / days));
+        marker = '<div class="tl-now" style="left:' + (p * 100).toFixed(1) + '%"><span>Hari ini</span><i></i></div>';
+      }
+      return '<div class="tl-item' + (r.id === sel.id ? ' sel' : '') + '" style="--w:' + days + '"><div class="tl-pos"><div class="tl-seg"><i style="--f:' + f.toFixed(3) + ';--n:' + i + '"></i></div>' + marker + '</div><span class="tl-lab">' + esc(r.short) + '</span></div>';
+    }).join('');
+    const x = state.roadmap[sel.id];
+    const sp = phaseProg(sel), st = phaseTotal(sel);
+    const row = (kind, i, checked, text) => '<li class="srow" style="padding:.6rem .5rem"><button type="button" class="check' + (checked && justKey === 'r:' + kind + i ? ' just' : '') + '" role="checkbox" aria-checked="' + checked + '" aria-label="' + esc(text) + '" data-act="rm" data-kind="' + kind + '" data-i="' + i + '">' + CHECK_SVG + '</button><span class="lbl text-[15px]' + (checked ? ' line-through text-mute' : '') + '">' + esc(text) + '</span><span></span></li>';
+    $('#roadmap-body').innerHTML =
+      '<div class="card p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">' +
+        '<div><div class="eyebrow">Perjalanan 12 Fase</div><div class="mt-1 text-sm text-mute">' + totalDone + ' dari ' + totalAll + ' butir selesai · ' + esc(dayLabel(n.key)) + '</div></div>' +
+        '<div class="flex items-center gap-3 min-w-[200px] flex-1 sm:flex-none sm:w-72"><div class="bar flex-1"><i style="width:' + pct + '%"></i></div><span class="mono font-bold">' + pct + '%</span></div>' +
+      '</div>' +
+      '<div class="card p-4 sm:p-5"><div class="flex flex-wrap items-center justify-between gap-2"><h2 class="font-semibold">Jalur Belajar</h2><span class="text-xs text-mute">Dasar → Menengah → Lanjut → Mahir</span></div><div class="tl mt-2"><div class="tl-in"><div class="tl-row">' + tl + '</div></div></div></div>' +
+      '<div><div class="mchips" role="group" aria-label="Pilih fase">' + chips + '</div></div>' +
+      '<section class="card p-5 sm:p-6" aria-label="Detail ' + esc(sel.label) + '">' +
+        '<div class="flex flex-wrap items-center justify-between gap-2"><span class="eyebrow ' + (sel.id === curId ? 'live' : '') + '">' + esc(sel.label) + (sel.id === curId ? ' · fase ini' : '') + '</span><span class="mono text-sm text-mute">' + sp + '/' + st + ' selesai</span></div>' +
+        '<h2 class="mt-2 text-2xl font-semibold tracking-tight" style="text-wrap:balance">' + esc(sel.title) + '</h2>' +
+        '<p class="mt-1 text-sm">Proyek utama: <span class="font-medium">' + esc(sel.project) + '</span></p>' +
+        '<div class="mt-3 flex flex-wrap gap-2"><span class="tag lvl">' + esc(sel.lvl) + '</span>' + sel.stack.map(t => '<span class="tag">' + esc(t) + '</span>').join('') + '</div>' +
+        '<p class="mt-3 text-sm text-mute max-w-[65ch]">' + esc(sel.desc) + '</p>' +
+        '<div class="bar mt-4"><i style="width:' + Math.round(sp / st * 100) + '%"></i></div>' +
+        '<div class="grid gap-6 mt-6 md:grid-cols-2">' +
+          '<div class="min-w-0"><h3 class="font-semibold">Milestone mingguan</h3><ul class="mt-2">' + sel.ms.map((t, i) => row('m', i, x.m[i], t)).join('') + '</ul></div>' +
+          '<div class="min-w-0 space-y-6"><div><h3 class="font-semibold">Mini-Project Akhir Pekan</h3><ul class="mt-2">' + sel.minis.map((t, i) => row('p', i, x.p[i], t)).join('') + '</ul></div>' +
+          '<div><h3 class="font-semibold">Deliverable LinkedIn</h3><ul class="mt-2">' + row('l', 0, x.l, sel.li) + '</ul></div>' +
+          (sel.res ? '<div><h3 class="font-semibold">Sumber belajar</h3><p class="mt-2 text-sm text-mute">' + esc(sel.res) + '</p></div>' : '') + '</div>' +
+        '</div>' +
+        '<div class="mt-6"><button class="btn" data-act="log-project" data-id="' + sel.id + '"><i data-lucide="git-commit-horizontal" class="ic"></i>Catat progres fase ini</button></div>' +
+      '</section>';
+    icons();
+  }
+
+  function allLogs() {
+    const arr = [];
+    Object.keys(state.daily).forEach(k => { (state.daily[k].logs || []).forEach((l, i) => arr.push({ k: k, i: i, t: l.t, text: l.text, project: l.project, commit: l.commit })); });
+    arr.sort((a, b) => a.k === b.k ? String(b.t).localeCompare(String(a.t)) : b.k.localeCompare(a.k));
+    return arr;
+  }
+
+  function renderStats() {
+    const n = wib();
+    const st = stats();
+    const pctGreen = Math.round(st.total / TOTAL_ACTIVE * 1000) / 10;
+    const mon0 = START_NUM - ((dowOf(START_KEY) + 6) % 7);
+    const cols = Math.floor((END_NUM - mon0) / 7) + 1;
+    let cells = '';
+    let todayCol = -1;
+    let labels = [];
+    let pm = '';
+    for (let c = 0; c < cols; c++) {
+      for (let r = 0; r < 6; r++) {
+        const num = mon0 + c * 7 + r;
+        if (num < START_NUM || num > END_NUM) { cells += '<div class="cell pad"></div>'; continue; }
+        const k = keyOf(num);
+        const d = state.daily[k];
+        const lv = d && d.committed ? d.level : 0;
+        const cls = ['cell', 'l' + lv];
+        if (k > n.key) cls.push('future');
+        if (k === n.key) { cls.push('today'); todayCol = c; }
+        if (d && d.logs && d.logs.length) cls.push('haslog');
+        cells += '<div class="' + cls.join(' ') + '" data-k="' + k + '" style="--c:' + c + '"></div>';
+        const mk = k.slice(0, 7);
+        if (mk !== pm) { labels.push({ col: c, text: MONTHS[+k.slice(5, 7) - 1] + (k.slice(5, 7) === '01' ? ' ' + k.slice(2, 4) : '') }); pm = mk; }
+      }
+    }
+    labels = labels.filter((l, i) => i === labels.length - 1 || labels[i + 1].col - l.col >= 3);
+    const months = labels.map(l => '<span style="grid-column:' + (l.col + 1) + '">' + esc(l.text) + '</span>').join('');
+    const logs = allLogs();
+    const limit = state.settings.logLimit;
+    const logHtml = logs.length ? logs.slice(0, limit).map(l => {
+      const proj = ROADMAP.find(r => r.id === l.project);
+      const d = state.daily[l.k];
+      const lv = d && d.committed ? d.level : 0;
+      const key = l.k + ':' + l.i;
+      return '<li class="py-3 border-t border-line first:border-t-0 grid grid-cols-[auto_minmax(0,1fr)_auto] gap-3 items-start">' +
+        '<span class="sq l' + lv + ' mt-1" title="' + (lv ? 'Level ' + lv : 'Belum check-in') + '"></span>' +
+        '<div class="min-w-0"><div class="text-xs text-mute flex flex-wrap gap-x-2"><span>' + esc(fmtShort(l.k)) + '</span><span class="mono">' + esc(l.t) + '</span>' + (proj ? '<span>· ' + esc(proj.short) + '</span>' : '') + '</div>' +
+        '<div class="mt-0.5 break-words">' + esc(l.text) + '</div>' +
+        (l.commit ? '<div class="mono text-xs text-mute mt-1 break-words">' + esc(l.commit) + '</div>' : '') + '</div>' +
+        '<button class="icon-btn" data-act="del-log" data-k="' + l.k + '" data-i="' + l.i + '" aria-label="' + (pendingDel === key ? 'Klik lagi untuk menghapus catatan' : 'Hapus catatan') + '"' + (pendingDel === key ? ' style="color:var(--danger);width:auto;padding:0 .5rem;font-size:.75rem"' : '') + '>' + (pendingDel === key ? 'Hapus?' : '<i data-lucide="trash-2" class="ic"></i>') + '</button></li>';
+    }).join('') : '<li class="py-6 text-sm text-mute">Belum ada catatan. Tulis catatan pertamamu lewat panel Catat &amp; Commit di tab Fokus Hari Ini.</li>';
+    const tile = (label, val, unit, icon) => '<div class="card px-4 py-3"><div class="flex items-center gap-2 text-xs text-mute"><i data-lucide="' + icon + '" class="ic"></i>' + label + '</div><div class="mono text-2xl font-bold mt-1"><span data-count="' + val + '" data-dec="' + (String(val).indexOf('.') >= 0 ? 1 : 0) + '">' + val + '</span>' + (unit ? '<span class="text-sm font-medium text-mute"> ' + unit + '</span>' : '') + '</div></div>';
+    $('#stats-body').innerHTML =
+      '<div class="grid grid-cols-2 lg:grid-cols-4 gap-3">' +
+        tile('Current Streak', st.cur, 'hari', 'flame') + tile('Longest Streak', st.longest, 'hari', 'trophy') +
+        tile('Total Hari Hijau', st.total, '', 'calendar-check') + tile('Dari ' + TOTAL_ACTIVE + ' hari belajar', pctGreen, '%', 'activity') +
+      '</div>' +
+      '<section class="card p-4 sm:p-5" aria-label="Kalender kotak hijau 365 hari">' +
+        '<div class="flex flex-wrap items-baseline justify-between gap-2"><h2 class="font-semibold text-lg">Kotak Hijau Senin–Sabtu</h2><span class="text-sm text-mute">' + esc(fmtShort(START_KEY)) + ' – ' + esc(fmtShort(END_KEY)) + '</span></div>' +
+        '<div id="grid-scroll" class="overflow-x-auto mt-4 pb-2"><div class="inline-flex gap-2" style="min-width:max-content">' +
+          '<div class="wk" aria-hidden="true"><span>Sen</span><span></span><span>Rab</span><span></span><span>Jum</span><span></span></div>' +
+          '<div><div class="months" style="grid-template-columns:repeat(' + cols + ',var(--cell))" aria-hidden="true">' + months + '</div><div id="grid-cells" class="cells" style="grid-template-columns:repeat(' + cols + ',var(--cell))">' + cells + '</div></div>' +
+        '</div></div>' +
+        '<div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-mute"><span>Hari Minggu libur dan tidak ditampilkan. Arahkan kursor atau ketuk kotak untuk melihat ringkasan hari itu.</span><span class="inline-flex items-center gap-1.5">Sedikit <span class="sq"></span><span class="sq l1"></span><span class="sq l2"></span><span class="sq l3"></span><span class="sq l4"></span> Banyak</span></div>' +
+      '</section>' +
+      '<section class="card p-4 sm:p-5" aria-label="Riwayat Daily Log"><div class="flex items-baseline justify-between gap-2"><h2 class="font-semibold text-lg">Daily Log</h2><span class="text-sm text-mute">' + logs.length + ' catatan</span></div>' +
+        '<ul class="mt-2">' + logHtml + '</ul>' +
+        (logs.length > limit ? '<div class="mt-3"><button class="btn btn-sm" data-act="more-logs">Tampilkan lebih banyak</button></div>' : '') +
+      '</section>';
+    icons();
+    const sc = $('#grid-scroll');
+    if (sc && todayCol >= 0) sc.scrollLeft = Math.max(0, todayCol * 16 - sc.clientWidth / 2 + 40);
+  }
+
+  function tipHtml(k) {
+    const d = state.daily[k];
+    const today = wib().key;
+    let status;
+    if (d && d.committed) status = 'Kotak hijau terisi · level ' + d.level;
+    else if (k > today) status = 'Belum tiba';
+    else if (k === today) status = 'Hari ini · belum check-in';
+    else status = 'Tidak ada commit';
+    const logs = (d && d.logs) || [];
+    let html = '<div class="font-semibold">' + esc(fmtLong(k)) + '</div><div class="text-mute">Hari belajar ke-' + (ACT_IDX[k] || '-') + ' · ' + status + '</div>';
+    if (d && d.preset && d.committed) html += '<div class="text-mute mt-1">' + esc(PRESETS[d.preset] ? PRESETS[d.preset].name : '') + '</div>';
+    if (logs.length) {
+      html += '<div class="mt-2 border-t border-line pt-2">' + logs.slice(0, 2).map(l => '<div class="break-words">• ' + esc(l.text.length > 90 ? l.text.slice(0, 90) + '…' : l.text) + '</div>').join('') + (logs.length > 2 ? '<div class="text-mute">+' + (logs.length - 2) + ' catatan lain</div>' : '') + '</div>';
+    }
+    return html;
+  }
+  function showTip(k, x, y) {
+    const tip = $('#tip');
+    tip.innerHTML = tipHtml(k);
+    tip.style.display = 'block';
+    const w = tip.offsetWidth, h = tip.offsetHeight;
+    let left = x + 14, top = y + 16;
+    if (left + w > window.innerWidth - 8) left = Math.max(8, x - w - 14);
+    if (top + h > window.innerHeight - 8) top = Math.max(8, y - h - 14);
+    tip.style.left = left + 'px';
+    tip.style.top = top + 'px';
+  }
+  function hideTip() { $('#tip').style.display = 'none'; tipPinned = false; }
+
+  function renderAll() {
+    renderHeader();
+    if (activeTab === 'fokus') { renderFocus(); renderCheckin(); renderSchedule(); }
+    if (activeTab === 'roadmap') renderRoadmap();
+    if (activeTab === 'statistik') renderStats();
+  }
+  function showTab(t) {
+    if (['fokus', 'roadmap', 'statistik'].indexOf(t) < 0) t = 'fokus';
+    activeTab = t;
+    ['fokus', 'roadmap', 'statistik'].forEach(name => {
+      $('#view-' + name).hidden = name !== t;
+      $('#tab-' + name).setAttribute('aria-selected', String(name === t));
+    });
+    hideTip();
+    renderAll();
+    const host = t === 'fokus' ? $('#fokus-grid') : (t === 'roadmap' ? $('#roadmap-body') : $('#stats-body'));
+    flash(host, 'stagger', 1500);
+    flash(host, 'grow-in', 2000);
+    if (t === 'statistik') { flash($('#grid-cells'), 'wave', 1800); countUp($('#stats-body')); }
+    moveInd();
+  }
+  function goTab(t) {
+    try { if (location.hash !== '#' + t) { location.hash = t; return; } } catch (e) { /* hash tidak tersedia */ }
+    showTab(t);
+  }
+
+  function initGen() {
+    const sel = $('#gen-project');
+    sel.innerHTML = ROADMAP.map(r => '<option value="' + r.id + '">' + esc(r.short) + ' · ' + esc(r.title) + '</option>').join('');
+    genProjectId = state.settings.genProject || currentRoadmapId(wib().key);
+    sel.value = genProjectId;
+    updatePreview();
+  }
+  function buildCommit() {
+    const p = ROADMAP.find(r => r.id === genProjectId) || ROADMAP[0];
+    const type = $('#gen-type').value;
+    let msg = $('#gen-text').value.trim().replace(/\s+/g, ' ').replace(/\.+$/, '');
+    if (!msg) return '';
+    msg = msg.charAt(0).toLowerCase() + msg.slice(1);
+    const max = 72 - (type.length + p.scope.length + 4);
+    if (msg.length > max) { msg = msg.slice(0, max); const i = msg.lastIndexOf(' '); if (i > 20) msg = msg.slice(0, i); }
+    return type + '(' + p.scope + '): ' + msg;
+  }
+  function updatePreview() {
+    const c = buildCommit();
+    const el = $('#gen-preview');
+    el.textContent = c || 'Pratinjau commit akan muncul di sini';
+    el.style.color = c ? 'var(--ink)' : 'var(--mute)';
+  }
+  function buildLinkedIn() {
+    const p = ROADMAP.find(r => r.id === genProjectId) || ROADMAP[0];
+    const n = wib();
+    const st = stats();
+    const note = $('#gen-text').value.trim().replace(/\s+/g, ' ');
+    const x = state.roadmap[p.id];
+    const nextIdx = x.m.findIndex(v => !v);
+    const next = nextIdx >= 0 ? p.ms[nextIdx].replace(/^Minggu [\d–]+:\s*/, '') : 'menyelesaikan mini-project dan merapikan README';
+    const idx = ACT_IDX[n.key];
+    const head = idx ? 'Update progres, hari belajar ke-' + idx + ' dari ' + TOTAL_ACTIVE + '.' : 'Update progres belajar.';
+    return head + '\n\n' +
+      'Sekarang aku sedang mempelajari ' + p.title + ' dengan proyek ' + p.project + '.\n\n' +
+      'Yang baru kukerjakan: ' + (note || '[tulis satu hal konkret yang baru kamu selesaikan]') + '\n\n' +
+      'Tantangan terbesar: [ceritakan satu kendala yang kamu temui]\n' +
+      'Yang kupelajari: [satu pelajaran yang bisa dipakai orang lain]\n\n' +
+      'Streak kontribusi GitHub-ku sekarang ' + st.cur + ' hari belajar berturut-turut.\n' +
+      'Langkah berikutnya: ' + next + '.\n' +
+      'Kode lengkap: [tautan repo GitHub]\n\n' +
+      '#BuildInPublic #DataScience #AIEngineer #' + p.stack[0].replace(/[^A-Za-z0-9]/g, '');
+  }
+  function saveLog() {
+    const text = $('#gen-text').value.trim();
+    if (!text) { toast('Tulis dulu apa yang kamu kerjakan hari ini', 'warn'); return; }
+    const n = wib();
+    const d = ensureDay(n.key);
+    const last = d.logs[d.logs.length - 1];
+    if (last && last.text === text && last.project === genProjectId) { toast('Catatan ini sudah tersimpan', 'info'); return; }
+    d.logs.push({ t: pad(n.h) + ':' + pad(n.m), text: text, project: genProjectId, commit: buildCommit() });
+    saveState();
+    toast('Tersimpan ke Daily Log dan kotak hijau ' + fmtShort(n.key), 'ok');
+    if (activeTab === 'statistik') renderStats();
+  }
+
+  const timer = { mode: 45, total: 45 * 60, left: 45 * 60, running: false, end: 0 };
+  function renderTimer() {
+    const C = 326.73;
+    const frac = timer.total ? timer.left / timer.total : 0;
+    $('#tm-ring').style.strokeDashoffset = String(C * (1 - frac));
+    $('#tm-time').textContent = mmss(timer.left);
+    $('#tm-start').hidden = timer.running;
+    $('#tm-pause').hidden = !timer.running;
+    $$('[data-act="mode"]').forEach(b => { b.setAttribute('aria-pressed', String(+b.dataset.m === timer.mode)); b.disabled = timer.running; });
+    const chip = $('#hdr-timer');
+    chip.hidden = !(timer.running || timer.left < timer.total);
+    chip.textContent = mmss(timer.left);
+  }
+  function tickTimer() {
+    if (!timer.running) return;
+    const left = Math.ceil((timer.end - Date.now()) / 1000);
+    if (left <= 0) {
+      timer.running = false; timer.left = 0;
+      const d = ensureDay(wib().key);
+      d.focus = (d.focus || 0) + 1;
+      saveState();
+      notify('Sesi fokus selesai', 'Waktu ' + timer.mode + ' menit habis. Ambil napas sebentar.');
+    } else timer.left = left;
+    renderTimer();
+  }
+
+  function permText() {
+    if (!('Notification' in window)) return 'Notifikasi browser tidak tersedia di halaman ini. Pengingat tetap berbunyi dan muncul sebagai pesan di layar.';
+    const p = Notification.permission;
+    if (p === 'granted') return 'Notifikasi browser aktif.';
+    if (p === 'denied') return 'Notifikasi browser diblokir. Pengingat tetap berbunyi dan muncul di layar selama halaman terbuka.';
+    return 'Izin notifikasi belum diberikan. Pengingat tetap berbunyi dan muncul di layar.';
+  }
+  function renderAlarm() {
+    const on = state.settings.alarm;
+    const btn = $('#alarm-btn');
+    btn.setAttribute('aria-pressed', String(on));
+    btn.classList.toggle('btn-primary', on);
+    $('#alarm-label').textContent = on ? 'Alarm Jadwal Aktif' : 'Aktifkan Alarm Jadwal';
+    $('#alarm-status').textContent = permText();
+  }
+  async function toggleAlarm() {
+    if (state.settings.alarm) {
+      state.settings.alarm = false; saveState(); renderAlarm();
+      toast('Alarm jadwal dimatikan', 'info');
+      return;
+    }
+    ensureAudio(); chime();
+    state.settings.alarm = true; saveState(); renderAlarm();
+    toast('Alarm jadwal aktif. Biarkan halaman ini tetap terbuka.', 'ok');
+    try {
+      if ('Notification' in window && Notification.permission === 'default') {
+        await Promise.resolve(Notification.requestPermission());
+        renderAlarm();
+      }
+    } catch (e) { renderAlarm(); }
+  }
+  function notify(title, body) {
+    chime();
+    toast(title + ': ' + body, 'ok');
+    try { if ('Notification' in window && Notification.permission === 'granted') new Notification(title, { body: body }); } catch (e) { /* notifikasi gagal */ }
+  }
+  function checkAlarm(n) {
+    if (!state.settings.alarm) return;
+    getBlocks().forEach(b => {
+      if (b.kind !== 'deep' && b.kind !== 'commit') return;
+      const sm = toMin(b.start);
+      if (n.min >= sm && n.min < sm + 2) {
+        const fk = n.key + '|' + b.id + '|' + b.start;
+        if (state.fired[fk]) return;
+        Object.keys(state.fired).forEach(x => { if (x.indexOf(n.key) !== 0) delete state.fired[x]; });
+        state.fired[fk] = 1;
+        saveState();
+        notify(b.kind === 'deep' ? 'Waktunya fokus' : 'Waktunya commit', b.label + ' dimulai ' + b.start);
+      }
+    });
+  }
+
+  let qi = Math.floor(Math.random() * QUOTES.length);
+  function showQuote() {
+    const q = $('#quote');
+    if (!q) return;
+    q.textContent = QUOTES[qi];
+    flash(q, 'quote-in', 1000);
+    qi = (qi + 1) % QUOTES.length;
+  }
+
+  function tick() {
+    const n = wib();
+    $('#hdr-clock').textContent = pad(n.h) + ':' + pad(n.m) + ':' + pad(n.s);
+    if (n.key !== lastKey) { lastKey = n.key; editingId = null; renderAll(); }
+    if (activeTab === 'fokus') {
+      if (focusIdFor(n) !== focusId) { renderFocus(); renderSchedule(); flash($('#focus-body'), 'rise', 700); }
+      else tickFocus(n);
+      $('#fc-date').textContent = greet(n.h) + ' · ' + fmtLong(n.key);
+    }
+    tickTimer();
+    checkAlarm(n);
+  }
+
+  document.addEventListener('click', e => {
+    const btn = e.target.closest ? e.target.closest('.btn') : null;
+    if (btn && !btn.disabled) ripple(btn, e);
+    const cell = e.target.closest('.cell');
+    if (cell && cell.dataset.k) { tipPinned = true; showTip(cell.dataset.k, e.clientX, e.clientY); return; }
+    if (tipPinned) hideTip();
+    if (e.target === $('#modal')) { closeModal(); return; }
+    const el = e.target.closest('[data-act]');
+    if (!el) return;
+    const act = el.dataset.act;
+    switch (act) {
+      case 'tab': goTab(el.dataset.t); break;
+      case 'toggle': toggleBlock(el.dataset.id); break;
+      case 'checkin': doCheckin(); break;
+      case 'uncheckin': undoCheckin(); break;
+      case 'preset': {
+        const p = +el.dataset.p;
+        if (p !== curPreset()) {
+          state.preset = p; state.presetDay = wib().key; editingId = null;
+          const d = peek(wib().key);
+          if (d.committed) ensureDay(wib().key).level = calcLevel(d, getBlocks());
+          saveState(); renderAll();
+        }
+        break;
+      }
+      case 'edit': editingId = el.dataset.id; renderSchedule(); { const i = $('#ed-start'); if (i) i.focus(); } break;
+      case 'cancel-edit': editingId = null; renderSchedule(); break;
+      case 'save-edit': saveEdit(el.dataset.id); break;
+      case 'reset-preset': delete state.schedules[curPreset()]; editingId = null; saveState(); renderAll(); toast('Jam preset dikembalikan ke bawaan', 'info'); break;
+      case 'month': state.settings.activeMonth = el.dataset.id; saveState(); renderRoadmap(); flash($('#roadmap-body section'), 'rise', 700); break;
+      case 'rm': {
+        const r = state.roadmap[(state.settings.activeMonth || currentRoadmapId(wib().key))];
+        const i = +el.dataset.i;
+        if (el.dataset.kind === 'l') r.l = !r.l; else r[el.dataset.kind][i] = !r[el.dataset.kind][i];
+        justKey = 'r:' + el.dataset.kind + i;
+        saveState(); renderRoadmap(); justKey = '';
+        break;
+      }
+      case 'wk-toggle': {
+        const r = state.roadmap[el.dataset.id];
+        const i = +el.dataset.i;
+        if (r && r.m.length > i) { r.m[i] = !r.m[i]; saveState(); renderAll(); toast(r.m[i] ? 'Milestone ditandai selesai' : 'Tanda selesai dibatalkan', r.m[i] ? 'ok' : 'info'); }
+        break;
+      }
+      case 'open-phase': state.settings.activeMonth = el.dataset.id; saveState(); goTab('roadmap'); break;
+      case 'log-project':
+        genProjectId = el.dataset.id; state.settings.genProject = genProjectId; saveState();
+        $('#gen-project').value = genProjectId; updatePreview();
+        $('#gen-panel').open = true;
+        goTab('fokus');
+        setTimeout(() => { const g = $('#gen-text'); if (g) g.focus(); }, 80);
+        break;
+      case 'copy-commit': {
+        const c = buildCommit();
+        if (!c) { toast('Tulis dulu apa yang kamu kerjakan hari ini', 'warn'); break; }
+        copyWithToast(c, 'Git commit');
+        break;
+      }
+      case 'copy-linkedin': copyWithToast(buildLinkedIn(), 'Draft LinkedIn'); break;
+      case 'save-log': saveLog(); break;
+      case 'mode': if (!timer.running) { timer.mode = +el.dataset.m; timer.total = timer.mode * 60; timer.left = timer.total; renderTimer(); } break;
+      case 'tm-start':
+        if (!timer.running) { ensureAudio(); if (timer.left <= 0) timer.left = timer.total; timer.end = Date.now() + timer.left * 1000; timer.running = true; renderTimer(); }
+        break;
+      case 'tm-pause':
+        if (timer.running) { timer.left = Math.max(0, Math.round((timer.end - Date.now()) / 1000)); timer.running = false; renderTimer(); }
+        break;
+      case 'tm-reset': timer.running = false; timer.left = timer.total; renderTimer(); break;
+      case 'alarm': toggleAlarm(); break;
+      case 'alarm-test': ensureAudio(); chime(); toast('Begini bunyi alarmnya', 'info'); break;
+      case 'del-log': {
+        const key = el.dataset.k + ':' + el.dataset.i;
+        if (pendingDel === key) {
+          const d = state.daily[el.dataset.k];
+          if (d && d.logs) d.logs.splice(+el.dataset.i, 1);
+          pendingDel = ''; saveState(); renderStats(); renderHeader();
+          toast('Catatan dihapus', 'info');
+        } else { pendingDel = key; renderStats(); }
+        break;
+      }
+      case 'more-logs': state.settings.logLimit += 15; saveState(); renderStats(); break;
+      case 'export': openExport(); break;
+      case 'import': openImport(); break;
+      case 'modal-close': closeModal(); break;
+      default: break;
+    }
+  });
+
+  document.addEventListener('mouseover', e => {
+    const cell = e.target.closest ? e.target.closest('.cell') : null;
+    if (cell && cell.dataset.k && !tipPinned) showTip(cell.dataset.k, e.clientX, e.clientY);
+  });
+  document.addEventListener('mousemove', e => {
+    const t = e.target.closest ? e.target : null;
+    if (!t) return;
+    const cell = t.closest('.cell');
+    if (cell && cell.dataset.k) showTip(cell.dataset.k, e.clientX, e.clientY);
+    const card = t.closest('.card');
+    if (card) {
+      const r = card.getBoundingClientRect();
+      card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+      card.style.setProperty('--my', (e.clientY - r.top) + 'px');
+    }
+  });
+  document.addEventListener('mouseout', e => {
+    const cell = e.target.closest ? e.target.closest('.cell') : null;
+    if (cell && !tipPinned) $('#tip').style.display = 'none';
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { if (!$('#modal').hidden) closeModal(); hideTip(); if (editingId) { editingId = null; renderSchedule(); } }
+  });
+  window.addEventListener('scroll', () => { if (tipPinned) hideTip(); }, { passive: true });
+  window.addEventListener('hashchange', () => showTab(location.hash.replace('#', '')));
+
+  $('#gen-project').addEventListener('change', e => { genProjectId = e.target.value; state.settings.genProject = genProjectId; saveState(); updatePreview(); });
+  $('#gen-type').addEventListener('change', updatePreview);
+  $('#gen-text').addEventListener('input', updatePreview);
+
+  initGen();
+  renderTimer();
+  renderAlarm();
+  showQuote();
+  setInterval(showQuote, 14000);
+  const startTab = (function () { try { return location.hash.replace('#', ''); } catch (e) { return ''; } })();
+  showTab(startTab);
+  icons();
+  window.addEventListener('resize', moveInd);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(moveInd);
+  startTwinkle();
+  setInterval(tick, 1000);
+  tick();
+})();
+</script>
+</body>
+</html>
